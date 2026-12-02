@@ -586,7 +586,7 @@ $("pdf").onclick=async()=>{const b=$("pdf");b.disabled=true;try{const {pdf,nom}=
 /* Partage du PDF : ouvre l'écran de partage du téléphone ; sinon télécharge et dit pourquoi */
 /* Sur ordinateur : pas d'écran de partage → on télécharge le PDF et on ouvre Gmail déjà rempli */
 const SUR_PC=matchMedia("(pointer:fine)").matches&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-function ouvrirGmail(m){const u="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m.a||"")+"&su="+encodeURIComponent(m.objet||"")+"&body="+encodeURIComponent(m.texte||"");
+function ouvrirGmail(m){const de=String(INFOS.mail||"").trim();const u="https://mail.google.com/mail/"+(de?"?authuser="+encodeURIComponent(de)+"&":"?")+"view=cm&fs=1&to="+encodeURIComponent(m.a||"")+"&su="+encodeURIComponent(m.objet||"")+"&body="+encodeURIComponent(m.texte||"");
   const w=window.open(u,"_blank");if(!w)location.href=u}
 function mailDevis(){const c=($("c-nom").value||"").trim(),I=INFOS;
   return {a:($("c-mail").value||"").trim(),objet:"Devis "+($("num").value||"")+" – "+(I.nom||"JODECO-PRO"),
