@@ -584,7 +584,18 @@ async function faire2(o){
 $("pdf").onclick=async()=>{const b=$("pdf");b.disabled=true;try{const {pdf,nom}=await faire();pdf.save(nom);enregistrer(true)}catch(e){toast("Le PDF n'a pas pu être créé : "+((e&&(e.message||e.name))||e))}b.disabled=false};
 /* Envoyer en 2 temps : iPhone n'autorise le partage que juste après un appui */
 /* Partage du PDF : ouvre l'écran de partage du téléphone ; sinon télécharge et dit pourquoi */
-function partagerFichier(f,pdf,nom,fin){
+/* Sur ordinateur : pas d'écran de partage → on télécharge le PDF et on ouvre Gmail déjà rempli */
+const SUR_PC=matchMedia("(pointer:fine)").matches&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+function ouvrirGmail(m){const u="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m.a||"")+"&su="+encodeURIComponent(m.objet||"")+"&body="+encodeURIComponent(m.texte||"");
+  const w=window.open(u,"_blank");if(!w)location.href=u}
+function mailDevis(){const c=($("c-nom").value||"").trim(),I=INFOS;
+  return {a:($("c-mail").value||"").trim(),objet:"Devis "+($("num").value||"")+" – "+(I.nom||"JODECO-PRO"),
+    texte:"Bonjour"+(c?" "+c:"")+",\n\nVeuillez trouver ci-joint notre devis n° "+($("num").value||"")+".\nN'hésitez pas à nous contacter pour toute question.\n\nCordialement,\n"+(I.nom||"JODECO-PRO CommV")+(I.tel?"\n"+I.tel:"")}}
+function mailFacture(){const c=(FAC&&FAC["c-nom"]||"").trim(),I=(FAC&&FAC.vendeur)||INFOS;
+  return {a:(FAC&&FAC["c-mail"]||"").trim(),objet:"Facture "+(FAC&&FAC.fnum||"")+" – "+(I.nom||"JODECO-PRO"),
+    texte:"Bonjour"+(c?" "+c:"")+",\n\nVeuillez trouver ci-joint notre facture n° "+(FAC&&FAC.fnum||"")+".\nMerci pour votre confiance.\n\nCordialement,\n"+(I.nom||"JODECO-PRO CommV")+(I.tel?"\n"+I.tel:"")}}
+function partagerFichier(f,pdf,nom,fin,mail){
+  if(SUR_PC&&mail){pdf.save(nom);ouvrirGmail(mail());toast("Gmail est ouvert : glissez le PDF (dans vos téléchargements) dans le mail avec le trombone 📎");fin();return}
   const sans=m=>{pdf.save(nom);toast(m+" : le PDF est dans vos téléchargements, joignez-le à votre message");fin()};
   if(!navigator.share||!navigator.canShare)return sans("Partage direct impossible sur ce navigateur");
   if(!navigator.canShare({files:[f]}))return sans("Ce navigateur ne partage pas les PDF");
@@ -593,11 +604,11 @@ let pret=null;var dernierHtml="";const SHARE_TXT="📤 Envoyer";
 function resetShare(){pret=null;$("share").textContent=SHARE_TXT}
 $("share").onclick=async()=>{const b=$("share");
   if(pret){const {f,pdf,nom}=pret;
-    partagerFichier(f,pdf,nom,resetShare);
+    partagerFichier(f,pdf,nom,resetShare,mailDevis);
     return}
   b.disabled=true;b.textContent="Préparation…";
   try{const {pdf,nom}=await faire();pret={f:new File([pdf.output("blob")],nom,{type:"application/pdf"}),pdf,nom,html:dernierHtml};enregistrer(true);
-    b.textContent="📤 Partager";toast("PDF prêt : appuyez sur « Partager »")}
+    b.textContent=SUR_PC?"✉️ Ouvrir Gmail":"📤 Partager";toast(SUR_PC?"PDF prêt : appuyez sur « Ouvrir Gmail »":"PDF prêt : appuyez sur « Partager »")}
   catch(e){resetShare();toast("Le PDF n'a pas pu être créé : "+((e&&(e.message||e.name))||e))}
   b.disabled=false};
 
@@ -664,10 +675,10 @@ const optF=()=>({el:$("fpage"),rendre:rendreFacture,nom:("Facture "+FAC.fnum+" "
 $("f-pdf").onclick=async()=>{const b=$("f-pdf");b.disabled=true;try{const {pdf,nom}=await faire(optF());pdf.save(nom)}catch(e){toast("Le PDF n'a pas pu être créé : "+((e&&(e.message||e.name))||e))}b.disabled=false};
 $("f-share").onclick=async()=>{const b=$("f-share");
   if(fpret){const {f,pdf,nom}=fpret;const fin=()=>{fpret=null;b.textContent="📤 Envoyer"};
-    partagerFichier(f,pdf,nom,fin);
+    partagerFichier(f,pdf,nom,fin,mailFacture);
     return}
   b.disabled=true;b.textContent="Préparation…";
-  try{const {pdf,nom}=await faire(optF());fpret={f:new File([pdf.output("blob")],nom,{type:"application/pdf"}),pdf,nom};b.textContent="📤 Partager";toast("PDF prêt : appuyez sur « Partager »")}
+  try{const {pdf,nom}=await faire(optF());fpret={f:new File([pdf.output("blob")],nom,{type:"application/pdf"}),pdf,nom};b.textContent=SUR_PC?"✉️ Ouvrir Gmail":"📤 Partager";toast(SUR_PC?"PDF prêt : appuyez sur « Ouvrir Gmail »":"PDF prêt : appuyez sur « Partager »")}
   catch(e){b.textContent="📤 Envoyer";toast("Le PDF n'a pas pu être créé : "+((e&&(e.message||e.name))||e))}
   b.disabled=false};
 addEventListener("resize",()=>{if(!$("t-factures").hidden&&FAC)fitF()});
