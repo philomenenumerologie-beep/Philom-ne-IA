@@ -86,6 +86,8 @@ textarea{min-height:90px;resize:vertical}
 .doc .tot{border:2px solid #0A2A6E;border-top:0;border-radius:0 0 10px 10px;overflow:hidden;align-self:start}
 .doc .tot div{display:grid;grid-template-columns:1fr 130px;align-items:center;font-weight:700;font-size:15px;padding:5px 0 5px 22px}
 .doc .tot span{white-space:nowrap;background:#D3E3F9;border-radius:5px;margin-right:6px;padding:2px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.doc .tot .pr{font-size:13px;color:#B3261E;white-space:nowrap}
+.doc .tot .pr span{color:#B3261E}
 .doc .tot .grand{background:#0A2A6E;color:#fff;font-size:20px;font-weight:800;padding:8px 0 8px 22px}
 .doc .tot .grand span{background:#D3E3F9;color:#0A2A6E;font-size:17px;border:2px solid #fff}
 .doc .merci{font-family:"Kaushan Script",cursive;font-size:30px;color:#0A2A6E;transform:rotate(-4deg);margin:16px 0 0 4px;line-height:1}
@@ -205,6 +207,10 @@ details.card>summary{list-style:none}details.card>summary::-webkit-details-marke
     <h2>Travaux</h2>
     <div id="lignes" style="display:grid;gap:8px"></div>
     <button class="btn ghost" id="add" type="button">+ Ajouter une ligne</button>
+    <div class="f2">
+      <label>Remise (%) <small class="muted">laisser vide si aucune</small><input autocomplete="off" id="promo" inputmode="decimal" placeholder="ex. 10"></label>
+      <label>Nom de la remise <small class="muted">(facultatif)</small><input autocomplete="off" id="promoNom" placeholder="ex. Remise de Noël"></label>
+    </div>
     <div class="f3">
       <label>TVA <small class="muted">6 % : logement +10 ans · 21 % : moins de 10 ans, neuf ou local pro · 0 % : hors taxes</small><select autocomplete="off" id="tva"><option value="0" selected>0 % (hors taxes)</option><option value="6">6 % (logement + 10 ans)</option><option value="21">21 %</option></select></label>
       <label>N° devis<input autocomplete="off" id="num"></label>
@@ -215,7 +221,7 @@ details.card>summary{list-style:none}details.card>summary::-webkit-details-marke
       <label>Délai d'exécution<input autocomplete="off" id="delai" placeholder="2 semaines"></label>
     </div>
     <label>Conditions de paiement<input autocomplete="off" id="cond"></label>
-    <div class="sum"><div><span>Sous-total HTVA</span><span id="s-ht">0,00 €</span></div><div><span id="s-tvl">TVA</span><span id="s-tva">0,00 €</span></div><div class="big"><span>Total TVAC</span><span id="s-ttc">0,00 €</span></div></div>
+    <div class="sum"><div><span>Sous-total HTVA</span><span id="s-ht">0,00 €</span></div><div id="s-pr" hidden><span id="s-prl">Remise</span><span id="s-prv"></span></div><div id="s-net" hidden><span>Total HTVA</span><span id="s-netv"></span></div><div><span id="s-tvl">TVA</span><span id="s-tva">0,00 €</span></div><div class="big"><span>Total TVAC</span><span id="s-ttc">0,00 €</span></div></div>
   </div>
 
   <div class="card">
@@ -388,17 +394,20 @@ function renderLignes(){
 $("add").onclick=()=>{lignes.push({d:"",q:1,u:"m²",p:""});renderLignes();render()};
 
 /* --- Données du devis --- */
-const CHAMPS=["c-nom","c-adr","c-cp","c-ville","c-tel","c-mail","tva","num","date","valid","delai","cond"];
+const CHAMPS=["c-nom","c-adr","c-cp","c-ville","c-tel","c-mail","tva","num","date","valid","delai","cond","promo","promoNom"];
 function nouveauNum(){const y=new Date().getFullYear(),n=st.get("jodeco_num_"+y,0)+1;return y+"-"+String(n).padStart(3,"0")}
 function vider(){CHAMPS.forEach(c=>{if(!["tva","valid"].includes(c))$(c).value=""});$("tva").value="0";$("num").value=nouveauNum();$("date").value=new Date().toISOString().slice(0,10);$("cond").value=INFOS.cond||"";$("valid").value="15 jours";lignes=[{d:"",q:1,u:"m²",p:""}];editId=null;numReserve=false;renderLignes();render()}
 function lire(){const o={};CHAMPS.forEach(c=>o[c]=$(c).value);o.lignes=lignes.map(l=>({...l}));return o}
-function totaux(){const ht=lignes.reduce((s,l)=>s+num(l.q)*num(l.p),0),t=num($("tva").value);return {ht,tva:ht*t/100,ttc:ht*(1+t/100),t}}
+function calcul(ls,tva,promo,promoNom){const brut=ls.reduce((s,l)=>s+num(l.q)*num(l.p),0),t=num(tva),pc=Math.min(100,Math.max(0,num(promo))),remise=Math.round(brut*pc)/100,ht=brut-remise;
+  return {brut,pc,remise,nom:String(promoNom||"").trim()||"Remise",ht,tva:ht*t/100,ttc:ht*(1+t/100),t}}
+const pcFr=p=>String(p).replace(".",",");
+function totaux(){return calcul(lignes,$("tva").value,$("promo").value,$("promoNom").value)}
 const dateFr=v=>v?new Date(v+"T00:00").toLocaleDateString("fr-BE"):"";
 
 /* --- Rendu de la page A4 --- */
 const SERVICES=["Peinture intérieure &amp; extérieure","Revêtement de sol &amp; tapisserie","Enduit et ratissage","Préparation des supports","Rénovation et finition"];
 const MENTION6="Taux de TVA : en l'absence de contestation par écrit, dans un délai d'un mois à compter de la réception de la facture, le client est présumé reconnaître que (1) les travaux sont effectués à un bâtiment d'habitation dont la première occupation a eu lieu au cours d'une année civile qui précède d'au moins dix ans la date de la première facture relative à ces travaux, (2) qu'après l'exécution de ces travaux, l'habitation est utilisée, soit exclusivement soit à titre principal comme logement privé et (3) que ces travaux sont fournis et facturés à un consommateur final. Si au moins une de ces conditions n'est pas remplie, le taux normal de TVA de 21 % sera applicable et le client endossera la responsabilité quant au paiement de cette taxe, des intérêts et des amendes dus.";
-function totDe(d){const ht=(d.lignes||[]).reduce((s,l)=>s+num(l.q)*num(l.p),0),t=num(d.tva);return {ht,tva:ht*t/100,ttc:ht*(1+t/100),t}}
+function totDe(d){return calcul(d.lignes||[],d.tva,d.promo,d.promoNom)}
 /* Communication structurée belge : +++123/4567/89012+++ (10 chiffres + contrôle modulo 97) */
 function comm(fnum){const m=/(\d{4})-(\d+)/.exec(String(fnum||""));if(!m)return "";const base=m[1]+String(+m[2]).padStart(6,"0");let c=Number(base)%97;if(!c)c=97;const x=base+String(c).padStart(2,"0");return "+++"+x.slice(0,3)+"/"+x.slice(3,7)+"/"+x.slice(7)+"+++"}
 function pageDoc(d){
@@ -428,7 +437,7 @@ function pageDoc(d){
   </tbody></table>
   <div class="bottom"><div><div class="merci">Merci pour votre confiance !</div>
     ${F?`<div class="cond"><div><b>Réf. :</b> devis n° ${esc(d.num)} du ${dateFr(d.date)}</div>${d.travaux?`<div><b>Travaux réalisés :</b> ${esc(d.travaux)}</div>`:""}<div><b>Paiement :</b> à verser avant le ${dateFr(d.echeance)}</div>${T.t===6?`<div class="tvanote m6">${MENTION6}</div>`:""}`:`<div class="cond"><div><b>Conditions de paiement :</b> ${esc(d["cond"])}</div><div><b>Délai d'exécution :</b> ${esc(d["delai"])}</div>${V.mention0?`<div class="tvanote">${esc(V.mention0)}</div>`:""}${d.valid?`<div class="tvanote">Devis valable ${esc(d["valid"])} à partir de la date indiquée. Passé ce délai, les prix pourront être réajustés selon le coût des matériaux.</div>`:""}`}</div></div>
-    <div><div class="tot"><div>Sous-total H.T. :<span>${eur(T.ht)}</span></div><div>TVA (${T.t}%) :<span>${eur(T.tva)}</span></div>${F&&ac?`<div>Total TVAC :<span>${eur(T.ttc)}</span></div><div>Acomptes reçus :<span>- ${eur(ac)}</span></div><div class="grand">À payer :<span>${eur(T.ttc-ac)}</span></div>`:`<div class="grand">Total TVAC :<span>${eur(T.ttc)}</span></div>`}</div>
+    <div><div class="tot">${T.remise?`<div>Sous-total H.T. :<span>${eur(T.brut)}</span></div><div class="pr">${esc(T.nom)} -${pcFr(T.pc)} % :<span>- ${eur(T.remise)}</span></div><div>Total H.T. :<span>${eur(T.ht)}</span></div>`:`<div>Sous-total H.T. :<span>${eur(T.ht)}</span></div>`}<div>TVA (${T.t}%) :<span>${eur(T.tva)}</span></div>${F&&ac?`<div>Total TVAC :<span>${eur(T.ttc)}</span></div><div>Acomptes reçus :<span>- ${eur(ac)}</span></div><div class="grand">À payer :<span>${eur(T.ttc-ac)}</span></div>`:`<div class="grand">Total TVAC :<span>${eur(T.ttc)}</span></div>`}</div>
     ${F?`<div class="sign pay">Paiement :<small>IBAN ${esc(V.iban||"")}<br>Communication : ${esc(comm(d.fnum))}</small></div>`:`<div class="sign">Signature client :<small>Date et mention « Bon pour accord »</small></div>`}</div></div>
   <div class="foot"><svg viewBox="0 0 794 150" preserveAspectRatio="none">
     <path d="M0 40C140 70 260 60 380 40C520 16 660 30 794 70V150H0Z" fill="#EAF2FD"/>
@@ -445,7 +454,7 @@ function render(){
   if(!$("cond").value.trim()&&INFOS.cond)$("cond").value=INFOS.cond;
   if(!$("valid").value.trim())$("valid").value="15 jours";
   const T=totaux();
-  $("s-ht").textContent=eur(T.ht);$("s-tvl").textContent="TVA ("+T.t+" %)";$("s-tva").textContent=eur(T.tva);$("s-ttc").textContent=eur(T.ttc);
+  $("s-ht").textContent=eur(T.brut);$("s-pr").hidden=$("s-net").hidden=!T.remise;$("s-prl").textContent=T.nom+" (-"+pcFr(T.pc)+" %)";$("s-prv").textContent="- "+eur(T.remise);$("s-netv").textContent=eur(T.ht);$("s-tvl").textContent="TVA ("+T.t+" %)";$("s-tva").textContent=eur(T.tva);$("s-ttc").textContent=eur(T.ttc);
   const html=pageDoc({...lire(),type:"devis"});dernierHtml=html;$("page").innerHTML=html;
   /* on ne remet « Envoyer » que si le devis a vraiment changé (pas pour une simple synchro) */
   if(typeof pret!=="undefined"&&pret&&!faireEnCours&&pret.html!==html)resetShare();
@@ -640,7 +649,7 @@ function factureDepuis(id){
   if(deja)FAC=normF(deja);
   else{const d=new Date().toISOString().slice(0,10);
     FAC={type:"facture",devisId:String(x.id),fdate:d,delaiJ:15,echeance:plusJours(d,15),travaux:"",acomptes:""};
-    ["c-nom","c-adr","c-cp","c-ville","c-tel","c-mail","tva","num","date","cond","delai"].forEach(k=>FAC[k]=x[k]||"");
+    ["c-nom","c-adr","c-cp","c-ville","c-tel","c-mail","tva","num","date","cond","delai","promo","promoNom"].forEach(k=>FAC[k]=x[k]||"");
     FAC.lignes=(x.lignes||[]).map(l=>({...l}))}
   document.querySelector('[data-t="factures"]').click();
 }
