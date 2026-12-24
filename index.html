@@ -291,14 +291,14 @@ body{font-family:Poppins,system-ui,sans-serif;font-size:16px;overflow-x:clip}
 .sp-scene .ange,.vole{animation:vole 3s ease-in-out infinite}
 .sp-scene .aile{animation:aile .3s ease-in-out infinite alternate;transform-box:fill-box}.sp-scene .aile.g{transform-origin:100% 50%}.sp-scene .aile.d{transform-origin:0 50%}
 .sp-scene .rayons{animation:tourne 80s linear infinite}.sp-scene .corps{animation:souffle 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-.sp-scene .clin{animation:clin 4.2s infinite}.sp-scene .yeux{animation:yeux 4.2s infinite}
+.sp-scene .clin{opacity:0;animation:clin 4.2s infinite}.sp-scene .yeux{animation:yeux 4.2s infinite}
 .sp-scene .mot{font:400 74px Anton,Impact,sans-serif;fill:#ff4a35;stroke:var(--encre);stroke-width:13px;stroke-linejoin:round;paint-order:stroke;animation:mot 1.4s infinite}.sp-scene .mot:nth-of-type(2){animation-delay:.5s}
 @keyframes bip{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-14px)}}
 @keyframes vole{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
 @keyframes aile{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @keyframes tourne{to{transform:rotate(360deg)}}
 @keyframes souffle{50%{transform:scale(1.012,.988)}}
-@keyframes clin{0%,94%{visibility:hidden}95%,99%{visibility:visible}100%{visibility:hidden}}@keyframes yeux{0%,94%{visibility:visible}95%,99%{visibility:hidden}100%{visibility:visible}}
+@keyframes clin{0%,95%{opacity:0}95.01%,98.5%{opacity:1}98.51%,100%{opacity:0}}@keyframes yeux{0%,95%{opacity:1}95.01%,98.5%{opacity:0}98.51%,100%{opacity:1}}
 @keyframes mot{0%,45%{opacity:1}50%,100%{opacity:0}}
 .sp-scene .bip.boum{animation:boum .9s ease-in forwards}@keyframes boum{to{transform:translate(500px,-700px) rotate(900deg) scale(.1)}}
 .sp-intro{padding:28px 0 6px}.sp-intro p{color:var(--gris);margin-bottom:20px}.sp-intro p b{display:block;color:var(--encre);font-size:21px;line-height:1.4;margin-bottom:8px}
@@ -405,7 +405,7 @@ footer{background:var(--encre);border-top:5px solid var(--encre);color:#d9d2e2;p
 <g id="sp-aL"><path d="M-190 320L-330 500L-243.2 611.6" stroke="#2f57ab" stroke-width="96" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path d="M-243.2 611.6L-190 680" stroke="#d9ae52" stroke-width="80.64" stroke-linecap="round"></path><circle cx="-190" cy="680" r="53.760000000000005" fill="#d9ae52"></circle></g><g id="sp-aR"><path d="M190 320L350 300L337.6 151.2" stroke="#2f57ab" stroke-width="96" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path d="M337.6 151.2L330 60" stroke="#d9ae52" stroke-width="80.64" stroke-linecap="round"></path><circle cx="330" cy="60" r="53.760000000000005" fill="#d9ae52"></circle></g></g></g>
       <g class="ange"><use href="#ch-ange" x="0" y="150" width="340" height="272"/></g>
       <g class="bip" id="bip" role="button" tabindex="0" aria-label="Chasser le téléphone diable"><use href="#ch-diable" x="770" y="560" width="270" height="296"/></g>
-      <text class="mot" x="905" y="520" text-anchor="middle" transform="rotate(8 905 520)">BIP</text><text class="mot" x="985" y="455" text-anchor="middle" transform="rotate(-9 985 455)">BIP</text>
+      <text class="mot" x="850" y="540" text-anchor="middle" transform="rotate(-10 850 540)">BIP</text><text class="mot" x="975" y="470" text-anchor="middle" transform="rotate(9 975 470)">BIP</text>
     </svg>
   </div></div>
 
