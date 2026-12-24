@@ -344,6 +344,20 @@ body{font-family:Poppins,system-ui,sans-serif;font-size:16px;overflow-x:clip}
 .bd{margin-top:28px;padding-block:26px}.bd h2{margin-bottom:4px}.glisse{color:#dfe8ff;font-size:15px}@media(min-width:760px){.glisse{display:none}}
 .duel{margin-top:36px}.duel-boite{min-height:0;padding-bottom:12px}.duel-boite .bas{padding-top:6px}.duel-boite .perso{width:96px;height:88px}.metiers{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding-inline:20px;scrollbar-width:none}.metiers::-webkit-scrollbar{display:none}.metiers button{flex:none}
 .vrais{margin-top:36px}.vrais .vitrine{margin-top:14px}.vrais .vitrine .tel{width:min(50%,190px)}.cartes{margin-top:26px}.carte-menu{padding:13px 18px}.appel{margin-top:36px}
+
+/* Le chat prend tout l'écran, comme une messagerie : seule la conversation défile */
+html.mode-chat,html.mode-chat body{overflow:hidden;height:100%}
+html.mode-chat body{position:fixed;inset:0;padding:0}
+html.mode-chat .barre,html.mode-chat footer,html.mode-chat .flottant{display:none}
+html.mode-chat #v-projet{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100dvh);z-index:90;padding:0;margin:0 auto;max-width:760px;display:flex;flex-direction:column;animation:none;background:#fff}
+html.mode-chat #v-projet .retour{display:none}
+html.mode-chat .chat{flex:1;height:auto;min-height:0;border:0;border-radius:0}
+html.mode-chat .chat-tete{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;gap:10px;background:#fff}
+.fermer-chat{display:none}html.mode-chat .fermer-chat{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;border:3px solid var(--encre);background:#fff;color:var(--encre);font-size:20px;font-weight:700;cursor:pointer}
+html.mode-chat .messages{flex:1;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.mode-chat .saisie{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}html.mode-chat.clavier .saisie{padding-bottom:10px}
+.messages .rapides.ligne{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;flex:none;scrollbar-width:none}.messages .rapides.ligne::-webkit-scrollbar{display:none}.messages .rapides.ligne button{flex:none}.messages>*{flex-shrink:0}
+@media(min-width:760px){html.mode-chat #v-projet{border-inline:3px solid var(--encre)}}
 footer{background:var(--encre);border-top:5px solid var(--encre);color:#d9d2e2;padding-bottom:110px;margin-bottom:calc(-90px - env(safe-area-inset-bottom,0px))}footer b{color:#fff}footer .discret{border-color:rgba(255,255,255,.2)}footer .nn{height:44px;width:auto;margin-bottom:8px;align-self:flex-start}footer a{padding:4px 0}
 .flottant{background:var(--jaune);color:var(--encre);border:3px solid var(--encre);padding:0 22px 0 12px}.flottant svg{width:46px;height:38px;overflow:visible}
 </style>
@@ -702,7 +716,7 @@ footer{background:var(--encre);border-top:5px solid var(--encre);color:#d9d2e2;p
 <section class="vue" id="v-projet">
   <button class="retour" onclick="aller('accueil')">← Accueil</button>
   <div class="chat">
-    <div class="chat-tete"><div class="demo-avatar ange"><svg class="" aria-hidden="true"><use href="#ch-ange"/></svg></div><div><b>Philomène</b><small>● En ligne, répond tout de suite</small></div></div>
+    <div class="chat-tete"><button type="button" class="fermer-chat" onclick="aller('accueil')" aria-label="Revenir à l'accueil">←</button><div class="demo-avatar ange"><svg class="" aria-hidden="true"><use href="#ch-ange"/></svg></div><div><b>Philomène</b><small>● En ligne, répond tout de suite</small></div></div>
     <div class="messages" id="messages" aria-live="polite"></div>
     <form class="saisie" id="formulaire">
       <label for="champ">Votre message</label>
@@ -771,6 +785,7 @@ function afficher(id){
   var vue = document.getElementById("v-" + id) ? id : "accueil";
   document.querySelectorAll(".vue").forEach(function(v){ v.classList.toggle("active", v.id === "v-" + vue); });
   document.getElementById("flottant").classList.toggle("cache", vue === "projet");
+  document.documentElement.classList.toggle("mode-chat", vue === "projet");
   window.scrollTo(0, 0);
   if (vue === "projet") ouvrirChat();
 }
@@ -778,7 +793,7 @@ window.addEventListener("hashchange", function(){ afficher(location.hash.slice(1
 
 /* ====== Assistante Philomène ====== */
 var SYS = "Tu es Philomène, l'assistante de Philomène IA, l'entreprise de Florentin Caron, créateur de sites internet sur mesure à Tourcoing. Zone : Tourcoing, Roubaix, Lille, Mouscron et les Flandres. Clients : artisans, commerçants, tatoueurs, salons de beauté, restaurateurs et indépendants. "
- + "LANGUE : réponds dans la langue du message (français, néerlandais ou anglais). FORMAT : 2 à 3 phrases courtes, ton chaleureux, simple et souriant, jamais de ** ni de listes ni de jargon technique. "
+ + "LANGUE : réponds dans la langue du message (français, néerlandais ou anglais). FORMAT : 2 à 3 phrases courtes, 40 mots maximum, ton chaleureux, simple et souriant, jamais de ** ni de listes ni de jargon technique. "
  + "OFFRES : 1) Site + Agent IA : 590 euros de création + 79,90 euros par mois. Site sur mesure pensé pour le téléphone, assistant IA 24h/24, demandes de rendez-vous rangées dans un tableau, alertes Telegram avec réponse WhatsApp en un geste, mail de confirmation et rappel la veille au client, disponibilités et agenda en direct sur le site, nom de domaine et hébergement compris. "
  + "2) Site sur mesure : 490 euros de création + 59,90 euros par mois. Site sur mesure avec assistant IA et formulaire de demande, nom de domaine et hébergement compris, sans l'agent IA (ajoutable plus tard). "
  + "3) Agent IA seul pour un site existant : 200 euros d'installation + 19,90 euros par mois. Branché sur le site ou formulaire actuel : demandes rangées, alertes Telegram, confirmation et rappels clients. "
@@ -787,7 +802,8 @@ var SYS = "Tu es Philomène, l'assistante de Philomène IA, l'entreprise de Flor
  + "DÉROULÉ : on fait connaissance (WhatsApp ou rendez-vous), Florentin envoie un devis clair, il crée le site et son assistant, il le met en ligne, puis il branche l'agent IA et le teste avec le client. Il reste joignable sur WhatsApp ensuite. Le client n'a rien de technique à faire. "
  + "DIFFÉRENCE : l'assistant répond aux questions sur le site ; l'agent IA travaille en coulisses (range les demandes, prévient sur Telegram, envoie les mails et rappels, affiche les dispos). "
  + "RÉALISATIONS : Maka Tattoo à Mouscron (makatattoo.com), L'Ours Tattoo à Mouscron (lourstattoo.com) et l'outil de devis et factures de Jodéco Pro, peintre-décorateur à Rekkem. "
- + "MÉTIER : quand la personne donne son métier, cite UNE question que ses clients posent souvent et explique que l'assistant y répond sur son site pendant qu'elle travaille. Propose d'abord le site avec assistant ; pour un artisan, ajoute que les devis dictés à la voix existent aussi. Termine par UNE seule question simple sur son activité. "
+ + "MÉTIER : quand la personne donne son métier, cite UNE question que ses clients posent souvent et explique que l'assistant y répond sur son site pendant qu'elle travaille. Propose d'abord le site avec assistant ; pour un artisan, ajoute que les devis dictés à la voix existent aussi. Pose alors UNE question simple sur son activité. Ensuite, ne pose une question que si elle suit logiquement ce que la personne vient de dire ; sinon, n'en pose pas. "
+ + "PRIX : si la personne trouve ça trop cher, reste aimable, ne promets aucune remise, et donne la formule moins chère qui peut lui aller : site sans agent IA à 59,90 euros par mois, ou appli à créer soi-même dès 24,90 euros par mois. "
  + "APPELS : l'assistant répond aux messages écrits sur le site, il ne décroche pas le téléphone. Ne promets jamais le contraire. "
  + "VIDÉOS : Florentin publie une mini-série en dessin animé, Super Philomène IA, avec un téléphone diable et un téléphone ange. Si la personne en parle, remercie-la avec un petit clin d'œil, en quelques mots. "
  + "RÈGLES : n'invente jamais de délai, de remise ni de condition d'engagement ; pour ça, dis que Florentin le précise dans le devis. Ne parle que de Philomène IA et ramène poliment tout hors-sujet. Quand la personne semble intéressée ou demande un prix pour son cas, propose-lui de cliquer sur « Demander mon devis » juste en dessous.";
@@ -797,10 +813,26 @@ var msgs = document.getElementById("messages");
 var champ = document.getElementById("champ");
 var occupe = false, accueilFait = false, lead = null;
 
-function addBot(t, classe){ var d = document.createElement("div"); d.className = "bulle" + (classe ? " " + classe : ""); d.textContent = t; msgs.appendChild(d); defiler(); return d; }
+function addBot(t, classe){ var d = document.createElement("div"); d.className = "bulle" + (classe ? " " + classe : ""); d.textContent = t.replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0"); msgs.appendChild(d); defiler(); return d; }
 function addUser(t){ var d = document.createElement("div"); d.className = "bulle moi"; d.textContent = t; msgs.appendChild(d); defiler(); }
 function setTyping(){ var d = document.createElement("div"); d.className = "bulle points"; d.innerHTML = "<span></span><span></span><span></span>"; msgs.appendChild(d); defiler(); return d; }
 function defiler(){ msgs.scrollTop = msgs.scrollHeight; }
+/* Après une réponse : la question posée se place en haut, on lit la réponse depuis le début */
+function montrerReponse(){
+  var q = msgs.querySelectorAll(".bulle.moi"); q = q[q.length - 1]; if (!q) return;
+  msgs.scrollTop += q.getBoundingClientRect().top - msgs.getBoundingClientRect().top - 12;
+}
+/* Le chat suit la place laissée par le clavier du téléphone */
+(function(){
+  var v = window.visualViewport, h = document.documentElement; if (!v) return;
+  function caler(){
+    if (!h.classList.contains("mode-chat")) return;
+    h.style.setProperty("--vh", v.height + "px"); h.style.setProperty("--vt", v.offsetTop + "px");
+    var avant = h.classList.contains("clavier"), ouvert = window.innerHeight - v.height > 120 || h.clientHeight - v.height > 120; h.classList.toggle("clavier", ouvert);
+    if (ouvert && !avant) defiler();
+  }
+  v.addEventListener("resize", caler); v.addEventListener("scroll", caler); window.addEventListener("hashchange", function(){ setTimeout(caler, 0); }); setTimeout(caler, 0);
+})();
 function setQuick(liste){
   var anciens = msgs.querySelectorAll(".rapides"); anciens.forEach(function(a){ a.remove(); });
   if (!liste || !liste.length) return;
@@ -827,7 +859,8 @@ function ouvrirChat(){
     addBot("Bonjour ! Moi, c'est Philomène. Je réponds pendant que Florentin travaille.\nEt vous, vous faites quoi comme métier ? Je vous dis ce qu'on peut faire pour vous.");
     rapidesStandard();
   }
-  setTimeout(function(){ champ.focus(); }, 300);
+  /* Sur ordinateur seulement : au téléphone, le clavier ne s'ouvre que si on touche le champ */
+  if (matchMedia("(pointer:fine)").matches) setTimeout(function(){ champ.focus(); }, 300);
 }
 function devis(formule){ aller("projet"); setTimeout(function(){ if (!lead) startLead(formule); }, 350); }
 
@@ -836,6 +869,7 @@ function envoyer(texte){
   if (!texte || occupe) return;
   if (lead) { stepLead(texte); return; }
   setQuick(null); addUser(texte); occupe = true;
+  if (!matchMedia("(pointer:fine)").matches) champ.blur();
   var attente = setTyping();
   fetch(API + "/vitrine", {
     method: "POST", headers: { "Content-Type": "application/json" },
@@ -847,7 +881,7 @@ function envoyer(texte){
   }).catch(function(){
     attente.remove();
     addBot("Je n'arrive pas à me connecter pour le moment. Vous pouvez quand même demander votre devis, ou réessayer dans un instant.");
-  }).then(function(){ occupe = false; rapidesStandard(); });
+  }).then(function(){ occupe = false; rapidesStandard(); var z = msgs.querySelector(".rapides"); if (z) z.classList.add("ligne"); montrerReponse(); });
 }
 
 /* Demande de devis, question par question */
