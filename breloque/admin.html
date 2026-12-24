@@ -316,13 +316,9 @@ const SITE = "index.html";          // adresse du site (ex. "https://breloqueetv
 
 /* Planches de départ : les mêmes que celles intégrées au site */
 const r=(a,b)=>{const t=[];for(let i=a;i<=b;i++)t.push(String(i));return t};
-const PLANCHES_DEPART = [
-  { id:"p537", nom:"537 à 572", img:"int:pl537", nums:r(537,572), xxl:[], pasInox:[], epuises:["571"] },
-  { id:"p608", nom:"608 à 631", img:"int:pl608", nums:r(608,631), xxl:[], pasInox:["626","627","628"], epuises:[] },
-  { id:"p660", nom:"660 XXL",   img:"int:pl660", nums:["660"], xxl:["660"], pasInox:[], epuises:[] },
-  { id:"p711", nom:"711 à 723", img:"int:pl711", nums:r(711,723), xxl:["723"], pasInox:[], epuises:[] },
-  { id:"pabc", nom:"Alphabet",  img:"int:plabc", nums:"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""), xxl:[], pasInox:[], epuises:[] },
-];
+/* Catalogue 2027 : photos dans le dossier planches/ du site, breloques déjà repérées */
+const CATALOGUE=2027;
+const PLANCHES_DEPART = [{"id":"p-b001","nom":"1 à 23","famille":"or","img":"planches/b001.jpg","nums":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b024","nom":"24 à 42","famille":"or","img":"planches/b024.jpg","nums":["24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b043","nom":"43 à 65","famille":"or","img":"planches/b043.jpg","nums":["43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b066","nom":"66 à 91","famille":"or","img":"planches/b066.jpg","nums":["66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91"],"xxl":[],"pasInox":["90"],"epuises":[]},{"id":"p-b092","nom":"92 à 112","famille":"or","img":"planches/b092.jpg","nums":["92","93","94","95","96","97","98","99","100","101","102","103","104","105","106","107","108","109","110","111","112"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b113","nom":"113 à 126","famille":"or","img":"planches/b113.jpg","nums":["113","114","115","116","117","118","119","120","121","122","123","124","125","126"],"xxl":[],"pasInox":["125","126"],"epuises":[]},{"id":"p-b127","nom":"127 à 149","famille":"or","img":"planches/b127.jpg","nums":["127","128","129","130","131","132","133","134","135","136","137","138","139","140","141","142","143","144","145","146","147","148","149"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b150","nom":"150 à 176","famille":"or","img":"planches/b150.jpg","nums":["150","151","152","153","154","155","156","157","158","159","160","161","162","163","164","165","166","167","168","169","170","171","172","173","174","175","176"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b177","nom":"177 à 197","famille":"or","img":"planches/b177.jpg","nums":["177","178","179","180","181","182","183","184","185","186","187","188","189","190","191","192","193","194","195","196","197"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b198","nom":"198 à 221","famille":"or","img":"planches/b198.jpg","nums":["198","199","200","201","202","203","204","205","206","207","208","209","210","211","212","213","214","215","216","217","218","219","220","221"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b222","nom":"222 à 241","famille":"or","img":"planches/b222.jpg","nums":["222","223","224","225","226","227","228","229","230","231","232","233","234","235","236","237","238","239","240","241"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b242","nom":"242 à 263","famille":"or","img":"planches/b242.jpg","nums":["242","243","244","245","246","247","248","249","250","251","252","253","254","255","256","257","258","259","260","261","262","263"],"xxl":[],"pasInox":["262"],"epuises":[]},{"id":"p-b264","nom":"264 à 280","famille":"or","img":"planches/b264.jpg","nums":["264","265","266","267","268","269","270","271","272","273","274","275","276","277","278","279","280"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b281","nom":"281 à 291","famille":"or","img":"planches/b281.jpg","nums":["281","282","283","284","285","286","287","288","289","290","291"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b292","nom":"292 à 316","famille":"or","img":"planches/b292.jpg","nums":["292","293","294","295","296","297","298","299","300","301","302","303","304","305","306","307","308","309","310","311","312","313","314","315","316"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b317","nom":"317 à 328","famille":"or","img":"planches/b317.jpg","nums":["317","318","319","320","321","322","323","324","325","326","327","328"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b359","nom":"359 à 377","famille":"or","img":"planches/b359.jpg","nums":["359","360","361","362","363","364","365","366","367","368","369","370","371","372","373","374","375","376","377"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b500","nom":"500 à 524","famille":"argent","img":"planches/b500.jpg","nums":["500","501","502","503","504","505","506","507","508","509","510","511","512","513","514","515","516","517","518","519","520","521","522","523","524"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b525","nom":"525 à 549","famille":"argent","img":"planches/b525.jpg","nums":["525","526","527","528","529","530","531","532","533","534","535","536","537","538","539","540","541","542","543","544","545","546","547","548","549"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b550","nom":"550 à 574","famille":"argent","img":"planches/b550.jpg","nums":["550","551","552","553","554","555","556","557","558","559","560","561","562","563","564","565","566","567","568","569","570","571","572","573","574"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b575","nom":"575 à 599","famille":"argent","img":"planches/b575.jpg","nums":["575","576","577","578","579","580","581","582","583","584","585","586","587","588","589","590","591","592","593","594","595","596","597","598","599"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b600","nom":"600 à 624","famille":"argent","img":"planches/b600.jpg","nums":["600","601","602","603","604","605","606","607","608","609","610","611","612","613","614","615","616","617","618","619","620","621","622","623","624"],"xxl":[],"pasInox":["617","618","619"],"epuises":[]},{"id":"p-b625","nom":"625 à 649","famille":"argent","img":"planches/b625.jpg","nums":["625","626","627","628","629","630","631","632","633","634","635","636","637","638","639","640","641","642","643","644","645","646","647","648","649"],"xxl":[],"pasInox":["636","637","638","641"],"epuises":[]},{"id":"p-b650","nom":"650 à 674","famille":"argent","img":"planches/b650.jpg","nums":["650","651","652","653","654","655","656","657","658","659","660","661","662","663","664","665","666","667","668","669","670","671","672","673","674"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b675","nom":"675 à 688","famille":"argent","img":"planches/b675.jpg","nums":["675","676","677","678","679","680","681","682","683","684","685","686","687","688"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b689","nom":"689 à 698","famille":"argent","img":"planches/b689.jpg","nums":["689","690","691","692","693","694","695","696","697","698"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-x800","nom":"XXL 800 à 815","famille":"xxl","img":"planches/x800.jpg","nums":["800","801","802","803","804","805","806","807","808","809","810","811","812","813","814","815"],"xxl":["800","801","802","803","804","805","806","807","808","809","810","811","812","813","814","815"],"pasInox":[],"epuises":[]},{"id":"p-x816","nom":"XXL 816 à 832","famille":"xxl","img":"planches/x816.jpg","nums":["816","817","818","819","820","821","822","823","824","825","826","827","828","829","830","831","832"],"xxl":["816","817","818","819","820","821","822","823","824","825","826","827","828","829","830","831","832"],"pasInox":[],"epuises":[]},{"id":"p-x832","nom":"XXL argent 832 à 845","famille":"xxl","img":"planches/x832.jpg","nums":["832b","833","834","835","836","837","838","839","840","841","842","843","844","845"],"xxl":["832b","833","834","835","836","837","838","839","840","841","842","843","844","845"],"pasInox":[],"epuises":[]},{"id":"p-abc-or","nom":"Lettres dorées","famille":"lettres","img":"planches/abc-or.jpg","nums":["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-abc-argent","nom":"Lettres argentées","famille":"lettres","img":"planches/abc-argent.jpg","nums":["A-a","B-a","C-a","D-a","E-a","F-a","G-a","H-a","I-a","J-a","K-a","L-a","M-a","N-a","O-a","P-a","Q-a","R-a","S-a","T-a","U-a","V-a","W-a","X-a","Y-a","Z-a"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-abc-medaille","nom":"Lettres médaille","famille":"lettres","img":"planches/abc-medaille.jpg","nums":["A-m","B-m","C-m","D-m","E-m","F-m","G-m","H-m","I-m","J-m","K-m","L-m","M-m","N-m","O-m","P-m","Q-m","R-m","S-m","T-m","U-m","V-m","W-m","X-m","Y-m","Z-m"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-zodiac-or","nom":"Signes dorés","famille":"lettres","img":"planches/zodiac-or.jpg","nums":["Bélier","Taureau","Gémeaux","Cancer","Lion","Vierge","Balance","Scorpion","Sagittaire","Capricorne","Verseau","Poissons"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-zodiac-argent","nom":"Signes argentés","famille":"lettres","img":"planches/zodiac-argent.jpg","nums":["Bélier-a","Taureau-a","Gémeaux-a","Cancer-a","Lion-a","Vierge-a","Balance-a","Scorpion-a","Sagittaire-a","Capricorne-a","Verseau-a","Poissons-a"],"xxl":[],"pasInox":[],"epuises":[]}];
 
 const $=s=>document.getElementById(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -365,7 +361,13 @@ async function charger(){
   DATA=await api("");
   PUB=DATA.public;
   if(!PUB){ // première ouverture : on ouvre la boutique avec les planches du site
-    PUB={ nom:"Breloque & vous", banniere:"", planches:JSON.parse(JSON.stringify(PLANCHES_DEPART)), galerie:[] };
+    PUB={ nom:"Breloque & vous", banniere:"", planches:JSON.parse(JSON.stringify(PLANCHES_DEPART)), galerie:[], catalogue:CATALOGUE, tarifs:JSON.parse(JSON.stringify(TARIFS_DEPART)) };
+    await api("/public","POST",{public:PUB});
+  }
+  if(Number(PUB.catalogue)!==CATALOGUE){ // passage au catalogue 2027 : nouvelles planches + tarifs 2027 (les planches ajoutées à la main sont gardées)
+    const perso=(PUB.planches||[]).filter(p=>String(p.img||"").startsWith("/photos/")).map(p=>Object.assign({famille:"autres"},p));
+    PUB.planches=JSON.parse(JSON.stringify(PLANCHES_DEPART)).concat(perso);
+    PUB.tarifs=JSON.parse(JSON.stringify(TARIFS_DEPART)); PUB.catalogue=CATALOGUE;
     await api("/public","POST",{public:PUB});
   }
   if(!Array.isArray(PUB.planches)||!PUB.planches.length) PUB.planches=JSON.parse(JSON.stringify(PLANCHES_DEPART));
@@ -511,13 +513,13 @@ function infosAssistant(){
   if(L.mr) liv.push("envoi en point relais Mondial Relay en Belgique et en France : "+(Number(L.mrPrix)?e(L.mrPrix):"offert")+" (la cliente choisit son point relais sur la carte au moment de commander)");
   const dispo=(PUB.pretAPorter||[]).filter(a=>!a.vendu&&!a.cache);
   return ["INFOS À JOUR DE LA BOUTIQUE (elles remplacent les prix et infos donnés plus haut s'ils sont différents) :",
-    "- Colliers : "+grille(T.collier)+" (maximum "+(T.collier||[]).length+" breloques).",
-    "- Bracelets : "+grille(T.bracelet)+" (maximum "+(T.bracelet||[]).length+").",
+    "- Colliers : "+(T.sans&&T.sans.collier?"sans breloque (chaîne seule) "+e(T.sans.collier)+", ":"")+grille(T.collier)+" (maximum "+(T.collier||[]).length+" breloques).",
+    "- Bracelets : "+(T.sans&&T.sans.bracelet?"sans breloque "+e(T.sans.bracelet)+", ":"")+grille(T.bracelet)+" (maximum "+(T.bracelet||[]).length+").",
     "- Chevillères : "+grille(T.cheville)+" (maximum "+(T.cheville||[]).length+").",
-    "- Chaînes : "+(T.chaines||[]).map(c=>c.nom+(Number(c.prix)?" + "+e(c.prix):" incluse")).join(", ")+". Fermoir type mousqueton : + "+e(T.mousqueton)+". Breloque XXL : + "+e(T.xxl)+" chacune.",
-    "- Boucles d'oreilles (2 breloques + perles au choix) : "+(T.anneaux||[]).map(a=>a.nom+" "+e(a.prix)).join(", ")+". Breloque en plus : + "+e(T.bouclesPlus)+". Breloque XXL : + "+e(T.bouclesXXL)+".",
-    "- Épingle : "+e(T.epingle&&T.epingle.base)+" avec "+(T.epingle&&T.epingle.inclus)+" breloques, + "+e(T.epingle&&T.epingle.plus)+" par breloque en plus, "+(T.epingle&&T.epingle.max)+" maximum.",
-    "- Bague multi-breloques : à partir de "+e(T.bague)+".",
+    "- Chaînes : 38 chaînes en photo sur le site, la cliente clique sur celle qu'elle veut. Les n° 1 à 17 sont dorées, 18 à 24 argentées, toutes comprises dans le prix (la n° 12 n'est pas en acier inoxydable). Suppléments : "+(T.chaines||[]).filter(c=>Number(c.prix)).map(c=>c.nom+" + "+e(c.prix)).join(", ")+". Fermoir type mousqueton : + "+e(T.mousqueton)+". Breloque XXL : + "+e(T.xxl)+" chacune.",
+    "- Boucles d'oreilles (prix de la paire, 1 breloque par oreille, perles au choix selon les disponibilités) : "+(T.anneaux||[]).map(a=>a.nom+" "+e(a.prix)).join(", ")+". Breloque XXL : + "+e(T.bouclesXXL)+".",
+    "- Bagues multi-breloques : "+(Array.isArray(T.bague)?grille(T.bague):"à partir de "+e(T.bague))+".",
+    "- Breloques : plus de 690 breloques en photo, rangées par planches (dorées n° 1 à 358, argentées n° 500 à 699, XXL n° 800 à 845, lettres dorées, argentées et sur médaille, signes du zodiaque dorés et argentés). Celles marquées * ne sont pas en acier inoxydable.",
     "- Livraison : "+(liv.join(" ; ")||"à convenir")+".",
     "- Paiement : "+(L.iban?"par virement bancaire ; l'IBAN et la communication s'affichent juste après la commande":"à convenir avec moi après la commande")+".",
     "- Panier : la cliente peut mettre plusieurs bijoux dans une seule commande (bouton « Ajouter ce bijou au panier et en composer un autre »).",
@@ -541,14 +543,17 @@ function lireNums(txt){
   const out=[];
   String(txt).split(/[,;\s]+/).filter(Boolean).forEach(p=>{
     const m=p.match(/^(\d+)-(\d+)$/);
-    const l=p.toUpperCase().match(/^([A-Z])-([A-Z])$/);
+    const l=/^[a-z]-[am]$/i.test(p)&&p[2]===p[2].toLowerCase()?null:p.toUpperCase().match(/^([A-Z])-([A-Z])$/);
     if(m){ const a=+m[1],b=+m[2]; if(b>=a&&b-a<=300) for(let i=a;i<=b;i++) out.push(String(i)); }
     else if(l){ for(let c=l[1].charCodeAt(0);c<=l[2].charCodeAt(0);c++) out.push(String.fromCharCode(c)); }
-    else out.push(p.toUpperCase().slice(0,8));
+    else if(/^[a-z]$/i.test(p)) out.push(p.toUpperCase());
+    else if(/^[a-z]-[am]$/i.test(p)) out.push(p[0].toUpperCase()+"-"+p[2].toLowerCase());
+    else out.push(p.slice(0,12));
   });
   return [...new Set(out)];
 }
-const imgAdmin=s=>String(s||"").startsWith("/photos/")?API+s:"";
+const imgAdmin=s=>String(s||"").startsWith("/photos/")?API+s:String(s||"").startsWith("planches/")?s:"";
+const repere=p=>String(p.img||"").startsWith("int:")||String(p.img||"").startsWith("planches/");
 const nbPlacees=p=>p.pos?p.nums.filter(n=>p.pos[n]).length:0;
 function rendrePlanches(){
   $("modes").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.mode===MODE));
@@ -558,7 +563,7 @@ function rendrePlanches(){
       <div class="pl-tete">${src?`<img class="vign" src="${esc(src)}" alt="">`:`<div class="vign">photo du site</div>`}
         <input value="${esc(p.nom)}" data-nom="${i}" aria-label="Nom de la planche"></div>
       <div class="chips">${p.nums.map(n=>`<button class="chip ${p.epuises.includes(n)?"epuise":""}" data-pl="${i}" data-n="${esc(n)}">${esc(n)}${p.xxl.includes(n)?'<i class="t">XXL</i>':p.pasInox.includes(n)?'<i class="t i">*</i>':""}</button>`).join("")}</div>
-      ${String(p.img).startsWith("int:")?`<p class="place-info"><b>✓</b> Breloques repérées sur la photo : vos clientes peuvent les toucher directement.</p>`
+      ${repere(p)?`<p class="place-info"><b>✓</b> Breloques repérées sur la photo : vos clientes peuvent les toucher directement.</p>`
         :`<p class="place-info">${nbPlacees(p)===p.nums.length?`<b>✓ Toutes les breloques sont placées</b> sur la photo.`:`${nbPlacees(p)} / ${p.nums.length} breloques placées sur la photo.`}</p>
           <button class="btn btn-or" style="margin-top:8px" data-placer="${i}">📍 ${nbPlacees(p)?"Modifier le placement":"Placer les breloques sur la photo"}</button>`}
       <label class="l">Numéros de la planche</label>
@@ -685,17 +690,20 @@ $("listeGalerie").onclick=async e=>{const b=e.target.closest("[data-supprgal]");
 
 /* ---------- tarifs ---------- */
 const TARIFS_DEPART = {
-  collier:[11,13,15,18,21,24,27,30,33,35,37], bracelet:[8,10,12,14,16,18], cheville:[9,11,13,15,17,19,20,21],
-  chaines:[ {id:"classique",nom:"Chaîne classique",prix:0}, {id:"leopard",nom:"Chaîne tissu léopard",prix:5}, {id:"bandana",nom:"Chaîne tissu bandana",prix:6}, {id:"torsade",nom:"Tissu torsadé avec chaîne",prix:7} ],
+  collier:[12,14,16,19,22,25,28,31,34,36,38], bracelet:[9,11,13,15,17,19], cheville:[9,11,13,15,17,19,20,21],
+  sans:{collier:9, bracelet:7},
+  chaines:[{"id":"1","nom":"Chaîne n° 1 · dorée","prix":0},{"id":"2","nom":"Chaîne n° 2 · dorée","prix":0},{"id":"3","nom":"Chaîne n° 3 · dorée","prix":0},{"id":"4","nom":"Chaîne n° 4 · dorée","prix":0},{"id":"5","nom":"Chaîne n° 5 · dorée","prix":0},{"id":"6","nom":"Chaîne n° 6 · dorée","prix":0},{"id":"7","nom":"Chaîne n° 7 · dorée","prix":0},{"id":"8","nom":"Chaîne n° 8 · dorée","prix":0},{"id":"9","nom":"Chaîne n° 9 · dorée","prix":0},{"id":"10","nom":"Chaîne n° 10 · dorée","prix":0},{"id":"11","nom":"Chaîne n° 11 · dorée","prix":0},{"id":"12","nom":"Chaîne n° 12 · dorée","prix":0},{"id":"13","nom":"Chaîne n° 13 · dorée","prix":0},{"id":"14","nom":"Chaîne n° 14 · dorée","prix":0},{"id":"15","nom":"Chaîne n° 15 · dorée","prix":0},{"id":"16","nom":"Chaîne n° 16 · dorée","prix":0},{"id":"17","nom":"Chaîne n° 17 · dorée","prix":0},{"id":"18","nom":"Chaîne n° 18 · argentée","prix":0},{"id":"19","nom":"Chaîne n° 19 · argentée","prix":0},{"id":"20","nom":"Chaîne n° 20 · argentée","prix":0},{"id":"21","nom":"Chaîne n° 21 · argentée","prix":0},{"id":"22","nom":"Chaîne n° 22 · argentée","prix":0},{"id":"23","nom":"Chaîne n° 23 · argentée","prix":0},{"id":"24","nom":"Chaîne n° 24 · argentée","prix":0},{"id":"25","nom":"Chaîne n° 25 · Dorée avec fermoir mousqueton","prix":4},{"id":"26","nom":"Chaîne n° 26 · Argentée avec fermoir mousqueton","prix":4},{"id":"27","nom":"Chaîne n° 27 · Tissu léopard","prix":5},{"id":"28","nom":"Chaîne n° 28 · Tissu bandana blanc","prix":5},{"id":"29","nom":"Chaîne n° 29 · Tissu bandana noir","prix":5},{"id":"30","nom":"Chaîne n° 30 · Tissu bandana beige","prix":5},{"id":"31","nom":"Chaîne n° 31 · Dorée + tissu léopard","prix":6},{"id":"32","nom":"Chaîne n° 32 · Dorée + bandana noir","prix":6},{"id":"33","nom":"Chaîne n° 33 · Dorée + bandana blanc","prix":6},{"id":"34","nom":"Chaîne n° 34 · Dorée + bandana beige","prix":6},{"id":"35","nom":"Chaîne n° 35 · Argentée + tissu léopard","prix":6},{"id":"36","nom":"Chaîne n° 36 · Argentée + bandana noir","prix":6},{"id":"37","nom":"Chaîne n° 37 · Argentée + bandana blanc","prix":6},{"id":"38","nom":"Chaîne n° 38 · Argentée + bandana beige","prix":6}],
   mousqueton:4, xxl:3,
-  anneaux:[ {id:"20",nom:"Anneaux 20 mm",prix:13}, {id:"30",nom:"Anneaux 30 mm",prix:14}, {id:"40",nom:"Anneaux 40 mm",prix:15} ],
-  bouclesPlus:1, bouclesXXL:1.5, epingle:{base:13, inclus:3, plus:1.5, max:7}, bague:12
+  anneaux:[ {id:"20",nom:"Créoles 20 mm",prix:13}, {id:"30",nom:"Créoles 30 mm",prix:14}, {id:"40",nom:"Créoles 40 mm",prix:15}, {id:"puces",nom:"Puces",prix:13}, {id:"mini",nom:"Mini créoles sans perle",prix:13} ],
+  bouclesPlus:0, bouclesXXL:3, epingle:{base:13, inclus:3, plus:1.5, max:7}, bague:[12,13,14]
 };
 let TF=null;
 const champ=(cle,v)=>`<input type="number" inputmode="decimal" step="0.5" min="0" data-tf="${cle}" value="${v}">`;
 function rendreTarifsAdmin(){
-  if(!TF) TF=JSON.parse(JSON.stringify(Object.assign({},TARIFS_DEPART,PUB.tarifs||{})));
+  if(!TF){ TF=JSON.parse(JSON.stringify(Object.assign({},TARIFS_DEPART,PUB.tarifs||{})));
+    if(!Array.isArray(TF.bague)) TF.bague=TARIFS_DEPART.bague.slice(); if(!TF.sans) TF.sans=Object.assign({},TARIFS_DEPART.sans); }
   const grille=(k,titre)=>`<div class="carte"><b>${titre}</b><p class="sous" style="margin:2px 0 6px">Prix selon le nombre de breloques. Le nombre de lignes = le maximum de breloques.</p>
+    ${TF.sans[k]!==undefined?`<div class="tl"><span>Sans breloque (chaîne seule, 0 = pas proposé)</span>${champ("sans."+k,TF.sans[k])}<span style="flex:0">€</span></div>`:""}
     ${TF[k].map((p,i)=>`<div class="tl"><span>${i+1} breloque${i?"s":""}</span>${champ(k+"."+i,p)}<span style="flex:0">€</span></div>`).join("")}
     <div class="rang"><button class="btn btn-ligne mini" data-ajout="${k}">+ Ajouter une ligne</button>${TF[k].length>1?`<button class="btn btn-ligne mini" data-retire="${k}">− Retirer la dernière</button>`:""}</div></div>`;
   const listeNP=(k,titre,aide,base)=>`<div class="carte"><b>${titre}</b><p class="sous" style="margin:2px 0 6px">${aide}</p>
@@ -703,20 +711,14 @@ function rendreTarifsAdmin(){
     <button class="btn btn-ligne mini" data-ajout-o="${k}">+ Ajouter</button></div>`;
   $("formTarifs").innerHTML=
     grille("collier","Colliers")+grille("bracelet","Bracelets")+grille("cheville","Chevillères")+
-    listeNP("chaines","Chaînes","La première est comprise dans le prix (mettez 0 €). Les autres sont un supplément.",1)+
+    listeNP("chaines","Chaînes","0 € = chaîne comprise dans le prix. Les autres sont un supplément. Les photos des chaînes n° 1 à 38 s'affichent toutes seules sur le site.",1)+
     `<div class="carte"><b>Suppléments</b>
-      <div class="tl"><span>Breloque XXL (colliers, bracelets, chevillères, épingles)</span>${champ("xxl",TF.xxl)}<span style="flex:0">€</span></div>
+      <div class="tl"><span>Breloque XXL (colliers, bracelets, chevillères)</span>${champ("xxl",TF.xxl)}<span style="flex:0">€</span></div>
       <div class="tl"><span>Fermoir type mousqueton</span>${champ("mousqueton",TF.mousqueton)}<span style="flex:0">€</span></div></div>`+
-    listeNP("anneaux","Boucles d'oreilles","Prix de la paire avec 2 breloques et perles.",1)+
+    listeNP("anneaux","Boucles d'oreilles","Prix de la paire, 1 breloque par oreille.",1)+
     `<div class="carte"><b>Boucles d'oreilles : en plus</b>
-      <div class="tl"><span>Breloque classique en plus</span>${champ("bouclesPlus",TF.bouclesPlus)}<span style="flex:0">€</span></div>
-      <div class="tl"><span>Chaque breloque XXL</span>${champ("bouclesXXL",TF.bouclesXXL)}<span style="flex:0">€</span></div></div>
-    <div class="carte"><b>Épingle et bague</b>
-      <div class="tl"><span>Épingle : prix de base</span>${champ("epingle.base",TF.epingle.base)}<span style="flex:0">€</span></div>
-      <div class="tl"><span>Breloques comprises</span><input type="number" min="1" step="1" data-tf="epingle.inclus" value="${TF.epingle.inclus}"><span style="flex:0">&nbsp;&nbsp;</span></div>
-      <div class="tl"><span>Par breloque en plus</span>${champ("epingle.plus",TF.epingle.plus)}<span style="flex:0">€</span></div>
-      <div class="tl"><span>Maximum de breloques</span><input type="number" min="1" step="1" data-tf="epingle.max" value="${TF.epingle.max}"><span style="flex:0">&nbsp;&nbsp;</span></div>
-      <div class="tl"><span>Bague : à partir de</span>${champ("bague",TF.bague)}<span style="flex:0">€</span></div></div>`;
+      <div class="tl"><span>Chaque breloque XXL</span>${champ("bouclesXXL",TF.bouclesXXL)}<span style="flex:0">€</span></div></div>`+grille("bague","Bagues multi-breloques");
+
 }
 function setChemin(o,chemin,v){ const k=chemin.split("."); let c=o; for(let i=0;i<k.length-1;i++) c=c[k[i]]; c[k[k.length-1]]=v; }
 $("formTarifs").oninput=e=>{
