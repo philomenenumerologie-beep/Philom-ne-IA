@@ -146,6 +146,8 @@ label.l{display:block;font-size:13px;color:var(--gris);margin:10px 0 4px}
 .coche input{width:22px;height:22px;flex:0 0 22px;margin:0;padding:0;accent-color:#111}
 .ligne-prix{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px}
 .ligne-prix input{width:90px;flex:0 0 90px;margin:0}
+.statut.s-perso{background:#f3e6c8;color:#6b4e12}
+.demande-paie{margin-top:10px;background:#fbf6ea;border:1px solid #e7d7ad;border-radius:12px;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -232,6 +234,8 @@ label.l{display:block;font-size:13px;color:var(--gris);margin:10px 0 4px}
         <input id="vtNom" placeholder="ex. Collier lune dorée" maxlength="60">
         <label class="l">Prix</label>
         <div class="ligne-prix" style="margin-top:0"><input type="text" inputmode="decimal" id="vtPrix" placeholder="22"> €</div>
+        <label class="l">Rubrique et finition (pour les filtres du site)</label>
+        <div class="rang" style="gap:8px"><select id="vtCat" style="flex:1"><option value="">Catégorie…</option><option value="collier">Collier</option><option value="bracelet">Bracelet</option><option value="bague">Bague</option><option value="boucles">Boucles d'oreilles</option><option value="cheville">Chevillère</option></select><select id="vtFin" style="flex:1"><option value="">Finition…</option><option value="or">Doré</option><option value="argent">Argenté</option></select></div>
         <button class="btn btn-noir large" style="margin-top:12px" id="btnAjoutVente">Mettre en vente</button>
       </div>
       <div class="gal vente" id="listeVente"></div>
@@ -255,12 +259,41 @@ label.l{display:block;font-size:13px;color:var(--gris);margin:10px 0 4px}
         <button class="btn btn-noir" style="margin-top:10px" id="btnBanniere">Enregistrer</button>
       </div>
       <div class="carte">
+        <b>🏖 Mode congés</b>
+        <p class="sous" style="margin:4px 0 0">Affiche un bandeau sur tout le site. Les clientes peuvent toujours commander. L'option express est coupée pendant les congés.</p>
+        <label class="coche"><input type="checkbox" id="cgActif"> Je suis en congés</label>
+        <label class="l">Date de reprise</label>
+        <input type="date" id="cgReprise">
+        <label class="l">Message ([date] est remplacé par la date de reprise)</label>
+        <textarea id="cgMessage" rows="5" maxlength="600"></textarea>
+        <button class="btn btn-noir" style="margin-top:10px" id="btnConges">Enregistrer</button>
+      </div>
+      <div class="carte">
+        <b>⚡ Création express sous 24 h</b>
+        <p class="sous" style="margin:4px 0 0">Option proposée dans la demande de personnalisation. Décochez-la quand votre carnet de commandes est trop chargé.</p>
+        <label class="coche"><input type="checkbox" id="exActif"> Proposer l'option express</label>
+        <div class="ligne-prix">Supplément par bijou <input type="text" id="exPrix" inputmode="decimal"> €</div>
+        <button class="btn btn-noir" style="margin-top:10px" id="btnExpress">Enregistrer</button>
+      </div>
+      <div class="carte">
+        <b>🎁 Chèques cadeaux</b>
+        <label class="coche"><input type="checkbox" id="cqActif"> Proposer les chèques cadeaux sur le site</label>
+        <label class="l">Montants proposés (séparés par des virgules)</label>
+        <input id="cqMontants" placeholder="20, 30, 50, 80">
+        <label class="coche"><input type="checkbox" id="cqLibre"> Autoriser un autre montant</label>
+        <div class="ligne-prix">Entre <input type="text" id="cqMin" inputmode="decimal"> € et <input type="text" id="cqMax" inputmode="decimal"> €</div>
+        <div class="ligne-prix">Frais d'envoi postal <input type="text" id="cqFrais" inputmode="decimal"> €</div>
+        <button class="btn btn-noir" style="margin-top:10px" id="btnCheques">Enregistrer</button>
+      </div>
+      <div class="carte">
         <b>🚚 Livraison</b>
         <label class="coche"><input type="checkbox" id="lvRetrait"> Retrait gratuit</label>
         <div id="lvRetraitZone">
           <input id="lvRetraitNom" placeholder="Nom du lieu (ex. JO'lie Nana)">
           <input id="lvRetraitAdr" placeholder="Adresse du lieu" style="margin-top:8px">
         </div>
+        <label class="coche" style="margin-top:12px"><input type="checkbox" id="lvDom"> Retrait à mon domicile</label>
+        <div id="lvDomZone"><input id="lvDomTxt" placeholder="ex. Estaimbourg (sur rendez-vous uniquement)"></div>
         <label class="coche" style="margin-top:12px"><input type="checkbox" id="lvMr"> Envoi Mondial Relay (point relais)</label>
         <div id="lvMrZone">
           <div class="ligne-prix">Prix de l'envoi <input type="text" id="lvMrPrix" inputmode="decimal"> €</div>
@@ -323,8 +356,8 @@ const SITE = "index.html";          // adresse du site (ex. "https://breloqueetv
 /* Planches de départ : les mêmes que celles intégrées au site */
 const r=(a,b)=>{const t=[];for(let i=a;i<=b;i++)t.push(String(i));return t};
 /* Catalogue 2027 : photos dans le dossier planches/ du site, breloques déjà repérées */
-const CATALOGUE=2027;
-const PLANCHES_DEPART = [{"id":"p-b001","nom":"1 à 23","famille":"or","img":"planches/b001.jpg","nums":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b024","nom":"24 à 42","famille":"or","img":"planches/b024.jpg","nums":["24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b043","nom":"43 à 65","famille":"or","img":"planches/b043.jpg","nums":["43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b066","nom":"66 à 91","famille":"or","img":"planches/b066.jpg","nums":["66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91"],"xxl":[],"pasInox":["90"],"epuises":[]},{"id":"p-b092","nom":"92 à 112","famille":"or","img":"planches/b092.jpg","nums":["92","93","94","95","96","97","98","99","100","101","102","103","104","105","106","107","108","109","110","111","112"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b113","nom":"113 à 126","famille":"or","img":"planches/b113.jpg","nums":["113","114","115","116","117","118","119","120","121","122","123","124","125","126"],"xxl":[],"pasInox":["125","126"],"epuises":[]},{"id":"p-b127","nom":"127 à 149","famille":"or","img":"planches/b127.jpg","nums":["127","128","129","130","131","132","133","134","135","136","137","138","139","140","141","142","143","144","145","146","147","148","149"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b150","nom":"150 à 176","famille":"or","img":"planches/b150.jpg","nums":["150","151","152","153","154","155","156","157","158","159","160","161","162","163","164","165","166","167","168","169","170","171","172","173","174","175","176"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b177","nom":"177 à 197","famille":"or","img":"planches/b177.jpg","nums":["177","178","179","180","181","182","183","184","185","186","187","188","189","190","191","192","193","194","195","196","197"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b198","nom":"198 à 221","famille":"or","img":"planches/b198.jpg","nums":["198","199","200","201","202","203","204","205","206","207","208","209","210","211","212","213","214","215","216","217","218","219","220","221"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b222","nom":"222 à 241","famille":"or","img":"planches/b222.jpg","nums":["222","223","224","225","226","227","228","229","230","231","232","233","234","235","236","237","238","239","240","241"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b242","nom":"242 à 263","famille":"or","img":"planches/b242.jpg","nums":["242","243","244","245","246","247","248","249","250","251","252","253","254","255","256","257","258","259","260","261","262","263"],"xxl":[],"pasInox":["262"],"epuises":[]},{"id":"p-b264","nom":"264 à 280","famille":"or","img":"planches/b264.jpg","nums":["264","265","266","267","268","269","270","271","272","273","274","275","276","277","278","279","280"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b281","nom":"281 à 291","famille":"or","img":"planches/b281.jpg","nums":["281","282","283","284","285","286","287","288","289","290","291"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b292","nom":"292 à 316","famille":"or","img":"planches/b292.jpg","nums":["292","293","294","295","296","297","298","299","300","301","302","303","304","305","306","307","308","309","310","311","312","313","314","315","316"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b317","nom":"317 à 328","famille":"or","img":"planches/b317.jpg","nums":["317","318","319","320","321","322","323","324","325","326","327","328"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b359","nom":"359 à 377","famille":"or","img":"planches/b359.jpg","nums":["359","360","361","362","363","364","365","366","367","368","369","370","371","372","373","374","375","376","377"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b500","nom":"500 à 524","famille":"argent","img":"planches/b500.jpg","nums":["500","501","502","503","504","505","506","507","508","509","510","511","512","513","514","515","516","517","518","519","520","521","522","523","524"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b525","nom":"525 à 549","famille":"argent","img":"planches/b525.jpg","nums":["525","526","527","528","529","530","531","532","533","534","535","536","537","538","539","540","541","542","543","544","545","546","547","548","549"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b550","nom":"550 à 574","famille":"argent","img":"planches/b550.jpg","nums":["550","551","552","553","554","555","556","557","558","559","560","561","562","563","564","565","566","567","568","569","570","571","572","573","574"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b575","nom":"575 à 599","famille":"argent","img":"planches/b575.jpg","nums":["575","576","577","578","579","580","581","582","583","584","585","586","587","588","589","590","591","592","593","594","595","596","597","598","599"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b600","nom":"600 à 624","famille":"argent","img":"planches/b600.jpg","nums":["600","601","602","603","604","605","606","607","608","609","610","611","612","613","614","615","616","617","618","619","620","621","622","623","624"],"xxl":[],"pasInox":["617","618","619"],"epuises":[]},{"id":"p-b625","nom":"625 à 649","famille":"argent","img":"planches/b625.jpg","nums":["625","626","627","628","629","630","631","632","633","634","635","636","637","638","639","640","641","642","643","644","645","646","647","648","649"],"xxl":[],"pasInox":["636","637","638","641"],"epuises":[]},{"id":"p-b650","nom":"650 à 674","famille":"argent","img":"planches/b650.jpg","nums":["650","651","652","653","654","655","656","657","658","659","660","661","662","663","664","665","666","667","668","669","670","671","672","673","674"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b675","nom":"675 à 688","famille":"argent","img":"planches/b675.jpg","nums":["675","676","677","678","679","680","681","682","683","684","685","686","687","688"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b689","nom":"689 à 698","famille":"argent","img":"planches/b689.jpg","nums":["689","690","691","692","693","694","695","696","697","698"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-x800","nom":"XXL 800 à 815","famille":"xxl","img":"planches/x800.jpg","nums":["800","801","802","803","804","805","806","807","808","809","810","811","812","813","814","815"],"xxl":["800","801","802","803","804","805","806","807","808","809","810","811","812","813","814","815"],"pasInox":[],"epuises":[]},{"id":"p-x816","nom":"XXL 816 à 832","famille":"xxl","img":"planches/x816.jpg","nums":["816","817","818","819","820","821","822","823","824","825","826","827","828","829","830","831","832"],"xxl":["816","817","818","819","820","821","822","823","824","825","826","827","828","829","830","831","832"],"pasInox":[],"epuises":[]},{"id":"p-x832","nom":"XXL argent 832 à 845","famille":"xxl","img":"planches/x832.jpg","nums":["832b","833","834","835","836","837","838","839","840","841","842","843","844","845"],"xxl":["832b","833","834","835","836","837","838","839","840","841","842","843","844","845"],"pasInox":[],"epuises":[]},{"id":"p-abc-or","nom":"Lettres dorées","famille":"lettres","img":"planches/abc-or.jpg","nums":["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-abc-argent","nom":"Lettres argentées","famille":"lettres","img":"planches/abc-argent.jpg","nums":["A-a","B-a","C-a","D-a","E-a","F-a","G-a","H-a","I-a","J-a","K-a","L-a","M-a","N-a","O-a","P-a","Q-a","R-a","S-a","T-a","U-a","V-a","W-a","X-a","Y-a","Z-a"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-abc-medaille","nom":"Lettres médaille","famille":"lettres","img":"planches/abc-medaille.jpg","nums":["A-m","B-m","C-m","D-m","E-m","F-m","G-m","H-m","I-m","J-m","K-m","L-m","M-m","N-m","O-m","P-m","Q-m","R-m","S-m","T-m","U-m","V-m","W-m","X-m","Y-m","Z-m"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-zodiac-or","nom":"Signes dorés","famille":"lettres","img":"planches/zodiac-or.jpg","nums":["Bélier","Taureau","Gémeaux","Cancer","Lion","Vierge","Balance","Scorpion","Sagittaire","Capricorne","Verseau","Poissons"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-zodiac-argent","nom":"Signes argentés","famille":"lettres","img":"planches/zodiac-argent.jpg","nums":["Bélier-a","Taureau-a","Gémeaux-a","Cancer-a","Lion-a","Vierge-a","Balance-a","Scorpion-a","Sagittaire-a","Capricorne-a","Verseau-a","Poissons-a"],"xxl":[],"pasInox":[],"epuises":[]}];
+const CATALOGUE=20272;   /* 2027, 2e version : planche 329-358, n° 832 corrigé, lettres et signes */
+const PLANCHES_DEPART = [{"id":"p-b001","nom":"1 à 23","famille":"or","img":"planches/b001.jpg","nums":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b024","nom":"24 à 42","famille":"or","img":"planches/b024.jpg","nums":["24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b043","nom":"43 à 65","famille":"or","img":"planches/b043.jpg","nums":["43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b066","nom":"66 à 91","famille":"or","img":"planches/b066.jpg","nums":["66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91"],"xxl":[],"pasInox":["90"],"epuises":[]},{"id":"p-b092","nom":"92 à 112","famille":"or","img":"planches/b092.jpg","nums":["92","93","94","95","96","97","98","99","100","101","102","103","104","105","106","107","108","109","110","111","112"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b113","nom":"113 à 126","famille":"or","img":"planches/b113.jpg","nums":["113","114","115","116","117","118","119","120","121","122","123","124","125","126"],"xxl":[],"pasInox":["125","126"],"epuises":[]},{"id":"p-b127","nom":"127 à 149","famille":"or","img":"planches/b127.jpg","nums":["127","128","129","130","131","132","133","134","135","136","137","138","139","140","141","142","143","144","145","146","147","148","149"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b150","nom":"150 à 176","famille":"or","img":"planches/b150.jpg","nums":["150","151","152","153","154","155","156","157","158","159","160","161","162","163","164","165","166","167","168","169","170","171","172","173","174","175","176"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b177","nom":"177 à 197","famille":"or","img":"planches/b177.jpg","nums":["177","178","179","180","181","182","183","184","185","186","187","188","189","190","191","192","193","194","195","196","197"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b198","nom":"198 à 221","famille":"or","img":"planches/b198.jpg","nums":["198","199","200","201","202","203","204","205","206","207","208","209","210","211","212","213","214","215","216","217","218","219","220","221"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b222","nom":"222 à 241","famille":"or","img":"planches/b222.jpg","nums":["222","223","224","225","226","227","228","229","230","231","232","233","234","235","236","237","238","239","240","241"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b242","nom":"242 à 263","famille":"or","img":"planches/b242.jpg","nums":["242","243","244","245","246","247","248","249","250","251","252","253","254","255","256","257","258","259","260","261","262","263"],"xxl":[],"pasInox":["262"],"epuises":[]},{"id":"p-b264","nom":"264 à 280","famille":"or","img":"planches/b264.jpg","nums":["264","265","266","267","268","269","270","271","272","273","274","275","276","277","278","279","280"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b281","nom":"281 à 291","famille":"or","img":"planches/b281.jpg","nums":["281","282","283","284","285","286","287","288","289","290","291"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b292","nom":"292 à 316","famille":"or","img":"planches/b292.jpg","nums":["292","293","294","295","296","297","298","299","300","301","302","303","304","305","306","307","308","309","310","311","312","313","314","315","316"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b317","nom":"317 à 328","famille":"or","img":"planches/b317.jpg","nums":["317","318","319","320","321","322","323","324","325","326","327","328"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b329","nom":"329 à 358","famille":"or","img":"planches/b329.jpg","nums":["329","330","331","332","333","334","335","336","337","338","339","340","341","342","343","344","345","346","347","348","349","350","351","352","353","354","355","356","357","358"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b359","nom":"359 à 377","famille":"or","img":"planches/b359.jpg","nums":["359","360","361","362","363","364","365","366","367","368","369","370","371","372","373","374","375","376","377"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b500","nom":"500 à 524","famille":"argent","img":"planches/b500.jpg","nums":["500","501","502","503","504","505","506","507","508","509","510","511","512","513","514","515","516","517","518","519","520","521","522","523","524"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b525","nom":"525 à 549","famille":"argent","img":"planches/b525.jpg","nums":["525","526","527","528","529","530","531","532","533","534","535","536","537","538","539","540","541","542","543","544","545","546","547","548","549"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b550","nom":"550 à 574","famille":"argent","img":"planches/b550.jpg","nums":["550","551","552","553","554","555","556","557","558","559","560","561","562","563","564","565","566","567","568","569","570","571","572","573","574"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b575","nom":"575 à 599","famille":"argent","img":"planches/b575.jpg","nums":["575","576","577","578","579","580","581","582","583","584","585","586","587","588","589","590","591","592","593","594","595","596","597","598","599"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b600","nom":"600 à 624","famille":"argent","img":"planches/b600.jpg","nums":["600","601","602","603","604","605","606","607","608","609","610","611","612","613","614","615","616","617","618","619","620","621","622","623","624"],"xxl":[],"pasInox":["617","618","619"],"epuises":[]},{"id":"p-b625","nom":"625 à 649","famille":"argent","img":"planches/b625.jpg","nums":["625","626","627","628","629","630","631","632","633","634","635","636","637","638","639","640","641","642","643","644","645","646","647","648","649"],"xxl":[],"pasInox":["636","637","638","641"],"epuises":[]},{"id":"p-b650","nom":"650 à 674","famille":"argent","img":"planches/b650.jpg","nums":["650","651","652","653","654","655","656","657","658","659","660","661","662","663","664","665","666","667","668","669","670","671","672","673","674"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b675","nom":"675 à 688","famille":"argent","img":"planches/b675.jpg","nums":["675","676","677","678","679","680","681","682","683","684","685","686","687","688"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-b689","nom":"689 à 698","famille":"argent","img":"planches/b689.jpg","nums":["689","690","691","692","693","694","695","696","697","698"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-x800","nom":"XXL 800 à 815","famille":"xxl","img":"planches/x800.jpg","nums":["800","801","802","803","804","805","806","807","808","809","810","811","812","813","814","815"],"xxl":["800","801","802","803","804","805","806","807","808","809","810","811","812","813","814","815"],"pasInox":[],"epuises":[]},{"id":"p-x816","nom":"XXL 816 à 832","famille":"xxl","img":"planches/x816.jpg","nums":["816","817","818","819","820","821","822","823","824","825","826","827","828","829","830","831","832"],"xxl":["816","817","818","819","820","821","822","823","824","825","826","827","828","829","830","831","832"],"pasInox":[],"epuises":[]},{"id":"p-x833","nom":"XXL argent 833 à 846","famille":"xxl","img":"planches/x833.jpg","nums":["833","834","835","836","837","838","839","840","841","842","843","844","845","846"],"xxl":["833","834","835","836","837","838","839","840","841","842","843","844","845","846"],"pasInox":["833","834","835","836","837","838","839","840","841","842","843","844","845","846"],"epuises":[]},{"id":"p-abc-or","nom":"Lettres fines dorées","famille":"lettres","img":"planches/abc-or.jpg","nums":["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-abc-medaille","nom":"Lettres médaillons dorées","famille":"lettres","img":"planches/abc-medaille.jpg","nums":["A-m","B-m","C-m","D-m","E-m","F-m","G-m","H-m","I-m","J-m","K-m","L-m","M-m","N-m","O-m","P-m","Q-m","R-m","S-m","T-m","U-m","V-m","W-m","X-m","Y-m","Z-m"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-abc-argent","nom":"Lettres fines argentées","famille":"lettres","img":"planches/abc-argent.jpg","nums":["A-a","B-a","C-a","D-a","E-a","F-a","G-a","H-a","I-a","J-a","K-a","L-a","M-a","N-a","O-a","P-a","Q-a","R-a","S-a","T-a","U-a","V-a","W-a","X-a","Y-a","Z-a"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-zodiac-or","nom":"Signes astrologiques dorés","famille":"signes","img":"planches/zodiac-or.jpg","nums":["Bélier","Taureau","Gémeaux","Cancer","Lion","Vierge","Balance","Scorpion","Sagittaire","Capricorne","Verseau","Poissons"],"xxl":[],"pasInox":[],"epuises":[]},{"id":"p-zodiac-argent","nom":"Signes astrologiques argentés","famille":"signes","img":"planches/zodiac-argent.jpg","nums":["Bélier-a","Taureau-a","Gémeaux-a","Cancer-a","Lion-a","Vierge-a","Balance-a","Scorpion-a","Sagittaire-a","Capricorne-a","Verseau-a","Poissons-a"],"xxl":[],"pasInox":[],"epuises":[]}];
 
 const $=s=>document.getElementById(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -387,17 +420,20 @@ async function charger(){
     PUB={ nom:"Breloque & vous", banniere:"", planches:JSON.parse(JSON.stringify(PLANCHES_DEPART)), galerie:[], catalogue:CATALOGUE, tarifs:JSON.parse(JSON.stringify(TARIFS_DEPART)) };
     await api("/public","POST",{public:PUB});
   }
-  if(Number(PUB.catalogue)!==CATALOGUE){ // passage au catalogue 2027 : nouvelles planches + tarifs 2027 (les planches ajoutées à la main sont gardées)
-    const perso=(PUB.planches||[]).filter(p=>String(p.img||"").startsWith("/photos/")).map(p=>Object.assign({famille:"autres"},p));
-    PUB.planches=JSON.parse(JSON.stringify(PLANCHES_DEPART)).concat(perso);
-    PUB.tarifs=JSON.parse(JSON.stringify(TARIFS_DEPART)); PUB.catalogue=CATALOGUE;
+  if(Number(PUB.catalogue)!==CATALOGUE){ // nouvelle version du catalogue : nouvelles planches (les planches ajoutées à la main sont gardées)
+    const avant=Number(PUB.catalogue)||0, anciennes=PUB.planches||[];
+    const perso=anciennes.filter(p=>String(p.img||"").startsWith("/photos/")).map(p=>Object.assign({famille:"autres"},p));
+    PUB.planches=JSON.parse(JSON.stringify(PLANCHES_DEPART)).map(p=>{ const v=anciennes.find(x=>x&&x.id===p.id); // on garde « épuisée » et « cachée »
+      if(v){ p.epuises=(v.epuises||[]).filter(n=>p.nums.includes(n)); if(v.cache) p.cache=true; } return p; }).concat(perso);
+    if(avant<2027) PUB.tarifs=JSON.parse(JSON.stringify(TARIFS_DEPART));   // tarifs 2027 seulement la première fois : ses réglages sont gardés
+    PUB.catalogue=CATALOGUE;
     await api("/public","POST",{public:PUB});
   }
   if(!Array.isArray(PUB.planches)||!PUB.planches.length) PUB.planches=JSON.parse(JSON.stringify(PLANCHES_DEPART));
   if(!Array.isArray(PUB.galerie)) PUB.galerie=[];
   $("banniere").value=PUB.banniere||"";
   $("mailAlerte").value=(DATA.infos&&DATA.infos.email)||"";
-  remplirLivraison();
+  remplirLivraison(); remplirOptions();
   if(!Array.isArray(PUB.pretAPorter)) PUB.pretAPorter=[];
   const EC=PUB.emailCliente||{}; $("ecActif").checked=!!EC.actif; $("ecMessage").value=EC.message||"";
   rendreVente();
@@ -445,6 +481,7 @@ function rendreCommandes(){
       : Array.isArray(c.panier)
       ? (c.panier||[]).map((x,i)=>`<div class="${i?"sous-bijou":""}">${unBijou(x)}</div>`).join("")+
         (c.articles||[]).map(a=>`<div class="art-cmd">${imgAdmin(a.src)?`<img src="${esc(imgAdmin(a.src))}" alt="">`:""}<div class="det"><div><b>${esc(a.nom)}</b> · bijou à vendre · ${euros(a.prix||0)}</div></div></div>`).join("")+
+        (c.cheques||[]).map(q=>`<div class="det sous-bijou"><div>🎁 <b>Chèque cadeau</b> · ${euros(q.montant)}</div><div>Pour : <b>${esc(q.pour)}</b>${q.de?" · de la part de "+esc(q.de):""}</div>${q.message?`<div>Message : « ${esc(q.message)} »</div>`:""}<div>${q.reception==="poste"?"📮 Envoi postal"+(q.frais?" (+ "+euros(q.frais)+")":"")+" : <b>"+esc(q.adresse)+"</b>":"🏪 Retrait"}</div></div>`).join("")+
         `<div class="det" style="margin-top:8px">${opts}</div>
          <div class="total">${c.totalAPartirDe?"dès ":""}${euros(c.total||0)}</div>`
       : `<div class="det"><div><b>${esc(c.bijou)}</b> · ${(c.breloques||[]).length} breloque${(c.breloques||[]).length>1?"s":""}</div></div>
@@ -452,7 +489,7 @@ function rendreCommandes(){
          <div class="det">${opts}</div>
          <div class="total">${c.totalAPartirDe?"dès ":""}${euros(c.total||0)}</div>`;
     return `<div class="carte cmd">
-      <div class="tete"><div><b>n° ${esc(c.numero)}</b><div class="date">${dt}</div></div><div class="badges-cmd">${c.payee?`<span class="statut s-payee">${c.paiement==="carte"?"Payée par carte 💳":"Payée ✓"}</span>`:""}<span class="statut s-${esc(c.statut)}">${esc(nomStatut(c.statut))}</span></div></div>
+      <div class="tete"><div><b>n° ${esc(c.numero)}</b><div class="date">${dt}</div></div><div class="badges-cmd">${c.perso?`<span class="statut s-perso">✨ Personnalisation</span>`:""}${c.payee?`<span class="statut s-payee">${c.paiement==="carte"?"Payée par carte 💳":"Payée ✓"}</span>`:""}<span class="statut s-${esc(c.statut)}">${esc(nomStatut(c.statut))}</span></div></div>
       ${corps}
       <div class="det" style="margin-top:8px;border-top:1px dashed var(--ligne);padding-top:8px">
         <div>👤 ${esc(c.client&&c.client.nom)}</div>
@@ -460,6 +497,12 @@ function rendreCommandes(){
         ${c.client&&c.client.email?`<div>📧 <a href="mailto:${esc(c.client.email)}">${esc(c.client.email)}</a></div>`:""}
         ${c.client&&c.client.message?`<div style="white-space:pre-wrap">✏️ ${esc(c.client.message)}</div>`:""}
       </div>
+      ${c.perso&&!c.payee?`<div class="demande-paie">
+        <b>📸 Prémontage validé par la cliente ?</b>
+        <p class="sous" style="margin:2px 0 6px">${c.paiementDemande?"Lien de paiement envoyé le "+new Date(c.paiementDemande).toLocaleDateString("fr-BE")+". Vous pouvez le renvoyer.":"Confirmez le montant : elle reçoit un e-mail avec le lien pour payer (carte ou virement)."}</p>
+        <div class="ligne-prix" style="margin:0">Montant final <input type="text" inputmode="decimal" id="dp-${esc(c.id)}" value="${esc(String(c.total||0).replace(".",","))}"> €</div>
+        <button class="btn btn-or" style="margin-top:8px" data-demander="${esc(c.id)}">${c.paiementDemande?"Renvoyer le lien de paiement":"Demander le paiement"}</button>
+        <div id="lien-${esc(c.id)}"></div></div>`:""}
       <div class="actions">
         ${wa.length>=10?`<a class="btn btn-or" href="https://wa.me/${wa}?text=${encodeURIComponent("Bonjour "+((c.client&&c.client.nom)||"").split(" ")[0]+", c'est Breloque & vous à propos de votre commande n° "+c.numero+" 💛")}" target="_blank" rel="noopener">WhatsApp</a>`:""}
         ${c.type!=="demande"?`<button class="btn btn-payee ${c.payee?"on":""}" data-payee="${c.payee?0:1}" data-id="${esc(c.id)}">${c.payee?"✓ Payée":"Marquer payée"}</button>`:""}
@@ -479,6 +522,18 @@ $("listeCommandes").onclick=async e=>{
       else toast("Statut : "+nomStatut(b.dataset.statut)+(b.dataset.statut==="annulee"&&c&&c.articles&&c.articles.length?" · bijoux remis en vente":"")); }
     else if(b.dataset.payee!==undefined){ const p=b.dataset.payee==="1"; await api("/commande/"+encodeURIComponent(b.dataset.id)+"/payee","POST",{payee:p});
       const c=DATA.commandes.find(x=>x.id===b.dataset.id); if(c)c.payee=p; rendreCommandes(); toast(p?"Commande payée ✓":"Paiement retiré"); }
+    else if(b.dataset.demander){ const id=b.dataset.demander, m=$("dp-"+id).value;
+      if(!confirm("Envoyer le lien de paiement de "+m+" € à la cliente ?")) return;
+      const site=new URL("./",location.href).href;
+      const j=await api("/commande/"+encodeURIComponent(id)+"/demande-paiement","POST",{montant:m,retour:site});
+      const c=DATA.commandes.find(x=>x.id===id); if(c){ c.total=j.total; c.totalAPartirDe=false; c.paiementDemande=new Date().toISOString(); }
+      rendreCommandes();
+      const tel=String(c&&c.client&&c.client.tel||"").replace(/\D/g,"").replace(/^0/,"32");
+      const txt="Bonjour "+String(c&&c.client&&c.client.nom||"").split(" ")[0]+", votre bijou est prêt à être finalisé 💛 Voici le lien pour régler votre commande n° "+(c&&c.numero)+" : "+j.lien;
+      $("lien-"+id).innerHTML=`<p class="sous" style="margin:8px 0 4px">${j.emailEnvoye?"✓ E-mail envoyé à la cliente. ":"Pas d'e-mail envoyé (adresse manquante). "}Vous pouvez aussi lui envoyer le lien :</p>
+        <div class="rang" style="gap:6px"><button class="btn btn-ligne" data-copier="${esc(j.lien)}">Copier le lien</button>${tel.length>=10?`<a class="btn btn-ligne" target="_blank" rel="noopener" href="https://wa.me/${tel}?text=${encodeURIComponent(txt)}">WhatsApp</a>`:""}</div>`;
+      toast(j.emailEnvoye?"Lien de paiement envoyé ✓":"Lien prêt ✓"); }
+    else if(b.dataset.copier){ const v=b.dataset.copier; (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Lien copié ✓"),()=>prompt("Copiez le lien :",v)); }
     else if(b.dataset.suppr){ if(!confirm("Supprimer cette commande ?")) return;
       await api("/commande/"+encodeURIComponent(b.dataset.suppr),"DELETE"); DATA.commandes=DATA.commandes.filter(x=>x.id!==b.dataset.suppr); rendreCommandes(); toast("Supprimée"); }
   }catch(err){ toast(err.message,true) }
@@ -493,12 +548,14 @@ function majStockDepuis(d){
 async function rafraichirStock(){ try{ majStockDepuis(await api("")); }catch(e){} }
 
 /* ---------- bijoux à vendre ---------- */
+const OPT_CATS=`<option value="">Catégorie…</option><option value="collier">Collier</option><option value="bracelet">Bracelet</option><option value="bague">Bague</option><option value="boucles">Boucles d'oreilles</option><option value="cheville">Chevillère</option>`, OPT_FINS=`<option value="">Finition…</option><option value="or">Doré</option><option value="argent">Argenté</option>`;
 function rendreVente(){
   const L=PUB.pretAPorter||[];
   $("listeVente").innerHTML=L.length?L.map((a,i)=>`<div class="it ${a.cache?"cache":""}">${imgAdmin(a.src)?`<img src="${esc(imgAdmin(a.src))}" alt="">`:""}<div>
     <span class="etat ${a.vendu?"vendu":"dispo"}">${a.vendu?"Vendu":a.cache?"Caché":"En vente"}</span>
     <input value="${esc(a.nom)}" data-vnom="${i}" maxlength="60">
     <div class="ligne-prix" style="margin:0"><input type="text" inputmode="decimal" value="${esc(String(a.prix).replace(".",","))}" data-vprix="${i}"> €</div>
+    <div class="rang" style="gap:6px;margin:4px 0"><select data-vcat="${i}" style="flex:1;min-width:0">${OPT_CATS.replace('value="'+(a.categorie||"")+'"','value="'+(a.categorie||"")+'" selected')}</select><select data-vfin="${i}" style="flex:1;min-width:0">${OPT_FINS.replace('value="'+(a.finition||"")+'"','value="'+(a.finition||"")+'" selected')}</select></div>
     <div class="rg"><button data-vvendu="${i}">${a.vendu?"Remettre en vente":"Marquer vendu"}</button><button data-vcache="${i}">${a.cache?"Montrer":"Cacher"}</button><button data-vsuppr="${i}" style="color:var(--rouge)">Supprimer</button></div>
   </div></div>`).join("")
   :`<div class="vide" style="grid-column:1/-1">Aucun bijou à vendre pour l'instant. Tant qu'il n'y en a pas, la page « Bijoux disponibles » reste cachée sur le site.</div>`;
@@ -511,13 +568,15 @@ $("btnAjoutVente").onclick=async()=>{
   if(!prix) return toast("Indiquez le prix",true);
   charge(true);
   try{ const src=await envoyerPhoto(f,1000);
-    PUB.pretAPorter.unshift({id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nom:nom.slice(0,60),prix,src,vendu:false});
-    await sauver(true); rendreVente(); $("vtPhoto").value=""; $("vtNom").value=""; $("vtPrix").value=""; toast("En vente sur le site ✓"); }
+    PUB.pretAPorter.unshift({id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nom:nom.slice(0,60),prix,src,vendu:false,categorie:$("vtCat").value,finition:$("vtFin").value});
+    await sauver(true); rendreVente(); $("vtPhoto").value=""; $("vtNom").value=""; $("vtPrix").value=""; $("vtCat").value=""; $("vtFin").value=""; toast("En vente sur le site ✓"); }
   catch(e){toast(e.message,true)}
   charge(false);
 };
 $("listeVente").onchange=e=>{ const d=e.target.dataset;
   if(d.vnom!==undefined){ const v=e.target.value.trim().slice(0,60); if(v.length>=2){ PUB.pretAPorter[+d.vnom].nom=v; sauver(); } }
+  else if(d.vcat!==undefined){ PUB.pretAPorter[+d.vcat].categorie=e.target.value; sauver(); }
+  else if(d.vfin!==undefined){ PUB.pretAPorter[+d.vfin].finition=e.target.value; sauver(); }
   else if(d.vprix!==undefined){ const p=prixSaisi(e.target.value); if(p){ PUB.pretAPorter[+d.vprix].prix=p; sauver(); } else toast("Prix incorrect",true); }
 };
 $("listeVente").onclick=async e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
@@ -534,6 +593,7 @@ function infosAssistant(){
   const grille=(g)=>(g||[]).map((p,i)=>(i+1)+" breloque"+(i?"s":"")+" "+e(p)).join(", ");
   const L=Object.assign({},LIV_DEPART,PUB.livraison||{});
   const liv=[]; if(L.retrait) liv.push("retrait gratuit chez "+L.retraitNom+(L.retraitAdresse?" ("+L.retraitAdresse+")":""));
+  if(L.domicile) liv.push("retrait gratuit à mon domicile, "+(L.domicileTxt||"sur rendez-vous"));
   if(L.mr) liv.push("envoi en point relais Mondial Relay en Belgique et en France : "+(Number(L.mrPrix)?e(L.mrPrix):"offert")+" (la cliente choisit son point relais sur la carte au moment de commander)");
   const dispo=(PUB.pretAPorter||[]).filter(a=>!a.vendu&&!a.cache);
   return ["INFOS À JOUR DE LA BOUTIQUE (elles remplacent les prix et infos donnés plus haut s'ils sont différents) :",
@@ -541,9 +601,12 @@ function infosAssistant(){
     "- Bracelets : "+(T.sans&&T.sans.bracelet?"sans breloque "+e(T.sans.bracelet)+", ":"")+grille(T.bracelet)+" (maximum "+(T.bracelet||[]).length+").",
     "- Chevillères : "+grille(T.cheville)+" (maximum "+(T.cheville||[]).length+").",
     "- Chaînes : 38 chaînes en photo sur le site, la cliente clique sur celle qu'elle veut. Les n° 1 à 17 sont dorées, 18 à 24 argentées, toutes comprises dans le prix (la n° 12 n'est pas en acier inoxydable). Suppléments : "+(T.chaines||[]).filter(c=>Number(c.prix)).map(c=>c.nom+" + "+e(c.prix)).join(", ")+". Fermoir type mousqueton : + "+e(T.mousqueton)+". Breloque XXL : + "+e(T.xxl)+" chacune.",
-    "- Boucles d'oreilles (prix de la paire, 1 breloque par oreille, perles au choix selon les disponibilités) : "+(T.anneaux||[]).map(a=>a.nom+" "+e(a.prix)).join(", ")+". Breloque XXL : + "+e(T.bouclesXXL)+".",
+    "- Boucles d'oreilles (prix de la paire, 1 seule breloque : la même sur chaque oreille, perles au choix selon les disponibilités) : "+(T.anneaux||[]).map(a=>a.nom+" "+e(a.prix)).join(", ")+". Breloque XXL : + "+e(T.bouclesXXL)+".",
+    "- Bijoux personnalisés (colliers, bracelets, chevillères, boucles, bagues composés sur le site) : la cliente envoie une demande de personnalisation, sans payer. Je réalise le prémontage et je lui envoie une photo pour validation ou ajustements. Le paiement est demandé seulement après validation. Délai de réalisation d'environ une semaine, plus long à la Saint-Valentin, la fête des Mères et en fin d'année."+((PUB.express||{}).actif!==false&&!(PUB.conges||{}).actif?" Création express sous 24 h possible, sous réserve de disponibilité, + "+e((PUB.express||{}).prix||5)+" par bijou, hors délai de livraison.":" L'option express n'est pas proposée en ce moment."),
+    "- Bijoux disponibles (déjà faits) : ajout au panier et paiement immédiat."+((PUB.cheques||{}).actif!==false?" Chèques cadeaux aussi disponibles (page Chèques cadeaux), envoi postal ou retrait chez JO'lie Nana.":""),
+    ((PUB.conges||{}).actif?"- En ce moment je suis en congés : les commandes restent possibles, je reprends la création et les envois à partir du "+((PUB.conges||{}).reprise||"")+".":""),
     "- Bagues multi-breloques : "+(Array.isArray(T.bague)?grille(T.bague):"à partir de "+e(T.bague))+".",
-    "- Breloques : plus de 690 breloques en photo, rangées par planches (dorées n° 1 à 358, argentées n° 500 à 699, XXL n° 800 à 845, lettres dorées, argentées et sur médaille, signes du zodiaque dorés et argentés). Celles marquées * ne sont pas en acier inoxydable.",
+    "- Breloques : plus de 720 breloques en photo, rangées par planches (dorées n° 1 à 377, argentées n° 500 à 698, XXL n° 800 à 846, lettres fines dorées, lettres médaillons dorées, lettres fines argentées, signes astrologiques dorés et argentés). Celles marquées * ne sont pas en acier inoxydable.",
     "- Livraison : "+(liv.join(" ; ")||"à convenir")+".",
     "- Paiement : "+(L.iban?"par virement bancaire ; l'IBAN et la communication s'affichent juste après la commande":"à convenir avec moi après la commande")+".",
     "- Panier : la cliente peut mettre plusieurs bijoux dans une seule commande (bouton « Ajouter ce bijou au panier et en composer un autre »).",
@@ -771,28 +834,48 @@ $("btnMail").onclick=async()=>{
   try{ const infos=Object.assign({},DATA.infos||{},{email:m}); await api("/infos","POST",{infos}); DATA.infos=infos; toast("Enregistré ✓"); }catch(e){toast(e.message,true)}
 };
 
-const LIV_DEPART={ retrait:true, retraitNom:"JO'lie Nana", retraitAdresse:"Chaussée des Ballons 440, 7712 Herseaux", mr:true, mrPrix:5, mrCode:"", iban:"", titulaire:"", bic:"" };
+const LIV_DEPART={ retrait:true, retraitNom:"JO'lie Nana", retraitAdresse:"Chaussée des Ballons 440, 7712 Herseaux", mr:true, mrPrix:5, mrCode:"", iban:"", titulaire:"", bic:"",
+  domicile:true, domicileTxt:"Estaimbourg (sur rendez-vous uniquement)" };
+const CONGES_TXT="Breloque & Vous s'accorde une petite pause ! 🤍\nVous pouvez continuer à passer vos commandes pendant mes congés. Je reprendrai la création de vos bijoux et l'expédition de vos commandes à compter du [date], dans l'ordre de réception de celles-ci.\nMerci pour votre patience et votre compréhension.";
+const nb=v=>{ const n=Number(String(v).replace(",",".").replace(/[^\d.]/g,"")); return isFinite(n)?Math.round(n*100)/100:0; };
+function remplirOptions(){
+  const C=PUB.conges||{}; $("cgActif").checked=!!C.actif; $("cgReprise").value=C.reprise||""; $("cgMessage").value=C.message||CONGES_TXT;
+  const X=PUB.express||{}; $("exActif").checked=X.actif!==false; $("exPrix").value=String(X.prix!=null?X.prix:5).replace(".",",");
+  const Q=PUB.cheques||{}; $("cqActif").checked=Q.actif!==false; $("cqMontants").value=(Array.isArray(Q.montants)?Q.montants:[20,30,50,80]).join(", ");
+  $("cqLibre").checked=Q.libre!==false; $("cqMin").value=Q.min||10; $("cqMax").value=Q.max||300; $("cqFrais").value=String(Q.fraisPostal||0).replace(".",",");
+}
+$("btnConges").onclick=()=>{ if($("cgActif").checked&&!$("cgReprise").value) return toast("Indiquez la date de reprise",true);
+  PUB.conges={ actif:$("cgActif").checked, reprise:$("cgReprise").value, message:$("cgMessage").value.trim().slice(0,600) }; sauver(true); };
+$("btnExpress").onclick=()=>{ PUB.express={ actif:$("exActif").checked, prix:nb($("exPrix").value)||5 }; sauver(true); };
+$("btnCheques").onclick=()=>{
+  const m=$("cqMontants").value.split(/[,;\s]+/).map(nb).filter(v=>v>=5&&v<=1000).slice(0,8);
+  if(!m.length&&!$("cqLibre").checked) return toast("Indiquez au moins un montant",true);
+  const mi=nb($("cqMin").value)||10, ma=nb($("cqMax").value)||300; if(mi>ma) return toast("Le minimum est plus grand que le maximum",true);
+  PUB.cheques={ actif:$("cqActif").checked, montants:m, libre:$("cqLibre").checked, min:mi, max:ma, fraisPostal:Math.min(20,nb($("cqFrais").value)) };
+  remplirOptions(); sauver(true); };
 function remplirLivraison(){
   const L=Object.assign({},LIV_DEPART,PUB.livraison||{});
   $("lvRetrait").checked=!!L.retrait; $("lvRetraitNom").value=L.retraitNom||""; $("lvRetraitAdr").value=L.retraitAdresse||"";
+  $("lvDom").checked=!!L.domicile; $("lvDomTxt").value=L.domicileTxt||"";
   $("lvMr").checked=!!L.mr; $("lvMrPrix").value=String(L.mrPrix).replace(".",","); $("lvMrCode").value=L.mrCode||"";
   $("lvIban").value=L.iban||""; $("lvBic").value=L.bic||""; $("lvTitulaire").value=L.titulaire||"";
   majLivraison();
 }
 function majLivraison(){
-  $("lvRetraitZone").hidden=!$("lvRetrait").checked; $("lvMrZone").hidden=!$("lvMr").checked;
+  $("lvRetraitZone").hidden=!$("lvRetrait").checked; $("lvMrZone").hidden=!$("lvMr").checked; $("lvDomZone").hidden=!$("lvDom").checked;
   $("lvMrInfo").textContent=$("lvMrCode").value.trim()?"Votre code est utilisé pour la carte des points relais.":"Sans code, la carte fonctionne en mode test (BDTEST).";
 }
-["lvRetrait","lvMr"].forEach(i=>$(i).onchange=majLivraison); $("lvMrCode").oninput=majLivraison;
+["lvRetrait","lvMr","lvDom"].forEach(i=>$(i).onchange=majLivraison); $("lvMrCode").oninput=majLivraison;
 $("btnStripe").onclick=ouvrirStripe;
 $("btnLivraison").onclick=()=>{
   const iban=$("lvIban").value.replace(/\s+/g,"").toUpperCase();
-  if(!$("lvRetrait").checked&&!$("lvMr").checked) return toast("Gardez au moins une façon de livrer",true);
+  if(!$("lvRetrait").checked&&!$("lvMr").checked&&!$("lvDom").checked) return toast("Gardez au moins une façon de livrer",true);
   if($("lvRetrait").checked&&$("lvRetraitNom").value.trim().length<2) return toast("Indiquez le nom du lieu de retrait",true);
   if(iban&&!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)) return toast("L'IBAN ne semble pas correct",true);
   const prix=Number(String($("lvMrPrix").value).replace(",","."));
   if($("lvMr").checked&&!(prix>=0)) return toast("Prix de l'envoi incorrect",true);
   PUB.livraison={
+    domicile:$("lvDom").checked, domicileTxt:($("lvDomTxt").value.trim()||LIV_DEPART.domicileTxt).slice(0,100),
     retrait:$("lvRetrait").checked, retraitNom:$("lvRetraitNom").value.trim().slice(0,60), retraitAdresse:$("lvRetraitAdr").value.trim().slice(0,120),
     mr:$("lvMr").checked, mrPrix:Math.round((prix||0)*100)/100, mrCode:$("lvMrCode").value.trim().toUpperCase().slice(0,8),
     iban:iban.replace(/(.{4})/g,"$1 ").trim(), bic:$("lvBic").value.replace(/\s+/g,"").toUpperCase().slice(0,11), titulaire:$("lvTitulaire").value.trim().slice(0,80)
