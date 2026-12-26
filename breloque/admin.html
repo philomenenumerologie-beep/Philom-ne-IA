@@ -275,6 +275,12 @@ label.l{display:block;font-size:13px;color:var(--gris);margin:10px 0 4px}
         <button class="btn btn-noir" style="margin-top:10px" id="btnLivraison">Enregistrer</button>
       </div>
       <div class="carte">
+        <b>💳 Paiement par carte bancaire</b>
+        <p class="sous" style="margin:4px 0 0">Vos clientes paient par carte au moment de commander. L'argent arrive directement sur votre compte Stripe (frais Stripe seulement), et la commande se coche « payée » toute seule.</p>
+        <p id="stripeEtat" style="margin:10px 0 0;font-weight:600">…</p>
+        <button class="btn btn-or" style="margin-top:10px" id="btnStripe">Activer le paiement par carte</button>
+      </div>
+      <div class="carte">
         <b>💌 E-mail récapitulatif pour la cliente</b>
         <p class="sous" style="margin:4px 0 0">Si elle donne son e-mail, elle reçoit sa commande, la livraison et vos coordonnées de virement. Si elle y répond, la réponse arrive dans votre boîte mail.</p>
         <label class="coche"><input type="checkbox" id="ecActif"> Envoyer l'e-mail à la cliente</label>
@@ -325,6 +331,23 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const euros=n=>(Math.round(n*100)/100).toFixed(2).replace(".00","").replace(".",",")+" €";
 let CODE="", DATA={}, PUB=null, MODE="epuises", FILTRE="actives";
 
+/* ---------- paiement par carte (Stripe) ---------- */
+async function majStripe(){
+  try{
+    const r=await fetch(API+"/espace/"+CLIENT+"/stripe/statut"); const j=await r.json();
+    $("stripeEtat").textContent=j.actif?"✓ Paiement par carte actif sur votre site":j.connecte?"⏳ Inscription Stripe commencée : terminez-la avec le bouton ci-dessous":"Pas encore activé";
+    $("stripeEtat").style.color=j.actif?"#1a7f37":"";
+    $("btnStripe").textContent=j.actif?"Voir / modifier mon compte Stripe":j.connecte?"Terminer mon inscription Stripe":"Activer le paiement par carte";
+  }catch(e){ $("stripeEtat").textContent="Statut indisponible pour le moment"; }
+}
+async function ouvrirStripe(){
+  const b=$("btnStripe"); b.disabled=true; const t=b.textContent; b.textContent="Ouverture de Stripe…";
+  try{
+    const retour=location.href.split("?")[0].split("#")[0];
+    const j=await api("/stripe/connexion","POST",{retour});
+    location.href=j.url;
+  }catch(e){ toast(e.message,true); b.disabled=false; b.textContent=t; }
+}
 function toast(m,ko){const t=$("toast");t.textContent=m;t.classList.toggle("ko",!!ko);t.classList.add("vis");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("vis"),2000)}
 function charge(on){$("charge").hidden=!on}
 const memo={ lire(){try{return localStorage.getItem("bv_code")||""}catch(e){return ""}}, ecrire(v){try{v?localStorage.setItem("bv_code",v):localStorage.removeItem("bv_code")}catch(e){}} };
@@ -379,7 +402,8 @@ async function charger(){
   const EC=PUB.emailCliente||{}; $("ecActif").checked=!!EC.actif; $("ecMessage").value=EC.message||"";
   rendreVente();
   $("lienSite").href=SITE;
-  rendreCommandes(); rendrePlanches(); rendreGalerie(); TF=null; rendreTarifsAdmin();
+  rendreCommandes(); rendrePlanches(); rendreGalerie(); TF=null; rendreTarifsAdmin(); majStripe();
+  if(/[?&]stripe=retour/.test(location.search)){ toast("Retour de Stripe ✓"); history.replaceState(null,"",location.pathname); }
 }
 
 /* ---------- enregistrement des données publiques (automatique) ---------- */
@@ -428,7 +452,7 @@ function rendreCommandes(){
          <div class="det">${opts}</div>
          <div class="total">${c.totalAPartirDe?"dès ":""}${euros(c.total||0)}</div>`;
     return `<div class="carte cmd">
-      <div class="tete"><div><b>n° ${esc(c.numero)}</b><div class="date">${dt}</div></div><div class="badges-cmd">${c.payee?`<span class="statut s-payee">Payée ✓</span>`:""}<span class="statut s-${esc(c.statut)}">${esc(nomStatut(c.statut))}</span></div></div>
+      <div class="tete"><div><b>n° ${esc(c.numero)}</b><div class="date">${dt}</div></div><div class="badges-cmd">${c.payee?`<span class="statut s-payee">${c.paiement==="carte"?"Payée par carte 💳":"Payée ✓"}</span>`:""}<span class="statut s-${esc(c.statut)}">${esc(nomStatut(c.statut))}</span></div></div>
       ${corps}
       <div class="det" style="margin-top:8px;border-top:1px dashed var(--ligne);padding-top:8px">
         <div>👤 ${esc(c.client&&c.client.nom)}</div>
@@ -760,6 +784,7 @@ function majLivraison(){
   $("lvMrInfo").textContent=$("lvMrCode").value.trim()?"Votre code est utilisé pour la carte des points relais.":"Sans code, la carte fonctionne en mode test (BDTEST).";
 }
 ["lvRetrait","lvMr"].forEach(i=>$(i).onchange=majLivraison); $("lvMrCode").oninput=majLivraison;
+$("btnStripe").onclick=ouvrirStripe;
 $("btnLivraison").onclick=()=>{
   const iban=$("lvIban").value.replace(/\s+/g,"").toUpperCase();
   if(!$("lvRetrait").checked&&!$("lvMr").checked) return toast("Gardez au moins une façon de livrer",true);
