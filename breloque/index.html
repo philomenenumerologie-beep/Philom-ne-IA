@@ -624,7 +624,12 @@ function rendreLivraison(){
       ? `<div class="relais-choisi">📍 <b>${esc(etat.relais.nom)}</b><br>${esc(etat.relais.adresse)}<br><button class="btn btn-ligne" style="margin-top:8px;padding:6px 12px;font-size:13px" data-relais="1">Changer de point relais</button></div>`
       : `<button class="btn btn-or" style="width:100%;margin-top:8px" data-relais="1">📍 Choisir mon point relais</button>`;
   }
-  h+= LIV.iban
+  if(CARTE){
+    if(!etat.paie) etat.paie="carte";
+    h+=`<h4 style="margin-top:14px">💳 Paiement</h4><div class="opts">
+      <button class="opt ${etat.paie==="carte"?"on":""}" data-paie="carte"><i class="rond"></i><span>Carte bancaire<small>Paiement sécurisé par Stripe, juste après la commande</small></span></button>
+      ${LIV.iban?`<button class="opt ${etat.paie==="virement"?"on":""}" data-paie="virement"><i class="rond"></i><span>Virement bancaire<small>Le numéro de compte s'affiche après la commande</small></span></button>`:""}</div>`;
+  } else h+= LIV.iban
     ? `<p class="note">💳 Paiement par virement : le numéro de compte s'affiche après l'envoi de votre commande.</p>`
     : `<p class="note">💳 Je vous recontacte pour le paiement.</p>`;
   el("blocLivr").innerHTML=h;
@@ -934,6 +939,40 @@ function blocPaiement(numero, r){
 }
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-copie]"); if(!b) return;
   const v=b.dataset.copie; (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Copié ✓"),()=>toast(v)); });
+/* ---------- paiement par carte (Stripe, sur le compte de la boutique) ---------- */
+let CARTE=false;
+async function chargerCarte(){
+  try{ const r=await fetch(CONFIG.API+"/espace/"+CONFIG.CLIENT+"/stripe/statut"); const j=await r.json(); CARTE=!!j.actif; }catch(e){ CARTE=false; }
+  if(!CARTE&&etat.paie==="carte") etat.paie="";
+  rendreLivraison();
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-paie]"); if(!b) return; etat.paie=b.dataset.paie; rendreLivraison(); });
+const retourPaiement=()=>location.origin+location.pathname;
+async function allerPayer(cmd){
+  try{ localStorage.setItem("bv_derniere",JSON.stringify(cmd)); }catch(e){}
+  const r=await fetch(CONFIG.API+"/espace/"+CONFIG.CLIENT+"/stripe/payer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({commande:cmd.id,retour:retourPaiement()})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.url) throw new Error(j.error||"Paiement indisponible");
+  location.href=j.url;
+}
+function afficherMerci(txt,paie){ el("merciTxt").textContent=txt; el("merciPaie").innerHTML=paie||""; el("mMerci").hidden=false; }
+async function retourStripe(){
+  const p=new URLSearchParams(location.search), etatP=p.get("paiement"); if(!etatP) return;
+  history.replaceState(null,"",location.pathname+location.hash);
+  let d=null; try{ d=JSON.parse(localStorage.getItem("bv_derniere")||"null"); }catch(e){}
+  if(etatP==="ok"&&p.get("session")){
+    try{
+      const r=await fetch(CONFIG.API+"/espace/"+CONFIG.CLIENT+"/stripe/verif/"+encodeURIComponent(p.get("session"))); const j=await r.json();
+      if(j.paye){ try{ localStorage.removeItem("bv_derniere"); }catch(e){} return afficherMerci(`Merci ! Votre paiement est bien reçu 💛 Commande n° ${j.numero} · ${euros(j.total)}. Je prépare votre bijou.`); }
+    }catch(e){}
+    return afficherMerci("Votre paiement est en cours de validation. Vous recevrez une confirmation par e-mail.");
+  }
+  if(etatP==="annule"&&d){
+    afficherMerci(`Le paiement par carte n'est pas terminé. Votre commande n° ${d.numero} est bien enregistrée.`,
+      `<button class="btn btn-or" style="width:100%;margin:6px 0 10px" id="btnRepayer">💳 Payer par carte maintenant</button>`+blocPaiement(d.numero,{total:d.total,aPartirDe:false}));
+    el("btnRepayer").onclick=()=>allerPayer(d).catch(e=>toast(e.message));
+  }
+}
 async function envoyerCommande(commande){
   const rep=await fetch(CONFIG.API+"/espace/"+CONFIG.CLIENT+"/commande",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({commande})});
   const j=await rep.json().catch(()=>({}));
@@ -957,7 +996,8 @@ el("btnEnvoyer").onclick=async()=>{
     options["Point relais"]=etat.relais.nom+(etat.relais.id?" · n° "+etat.relais.id:"");
     options["Adresse relais"]=etat.relais.adresse;
   } else options["Livraison"]="Retrait chez "+LIV.retraitNom+" (gratuit)";
-  options["Paiement"]=LIV.iban?"Virement bancaire":"À convenir";
+  const parCarte=CARTE&&etat.paie==="carte"&&!P.aPartirDe;
+  options["Paiement"]=parCarte?"Carte bancaire":LIV.iban?"Virement bancaire":"À convenir";
   const premier=P.compos[0];
   const commande={ type:"commande", panier:P.compos, articles:P.arts.map(a=>a.id), port:P.port, options,
     bijou:premier?premier.bijou:"", breloques:premier?premier.breloques:[], total:P.total, totalAPartirDe:P.aPartirDe,
@@ -965,6 +1005,12 @@ el("btnEnvoyer").onclick=async()=>{
   const btn=el("btnEnvoyer"); btn.disabled=true; btn.textContent="Envoi…";
   try{
     const j=await envoyerCommande(commande);
+    if(parCarte&&!j.demo&&j.id){
+      PANIER.compos=[]; PANIER.articles=[]; garderPanier();
+      btn.textContent="Ouverture du paiement…";
+      try{ await allerPayer({id:j.id,numero:j.numero,total:j.total}); return; }
+      catch(e){ afficherMerci(`Votre commande n° ${j.numero} est bien envoyée, mais le paiement par carte n'a pas pu s'ouvrir.`, blocPaiement(j.numero,{total:j.total,aPartirDe:false})); btn.disabled=false; btn.textContent="Envoyer ma commande"; etat.choix=[]; maj(); return; }
+    }
     el("merciTxt").textContent = j.demo
       ? "Ceci est une démo : la commande n'est pas réellement envoyée. Sur le vrai site, Breloque & vous reçoit tout de suite votre composition dans l'ordre."
       : `Votre commande n° ${j.numero} est bien envoyée.`+(mail?" Vous allez recevoir un e-mail récapitulatif.":"")+" Je vous recontacte très vite pour la confirmer.";
@@ -1130,7 +1176,7 @@ async function envoyer(t){
 el("chatForm").onsubmit=e=>{e.preventDefault();const i=el("chatIn");envoyer(i.value);i.value=""};
 
 /* ---------- démarrage ---------- */
-stylesPlanches(); tout(); rendreGaleries(); rendreStock(); afficherVue(); chargerBoutique();
+stylesPlanches(); tout(); rendreGaleries(); rendreStock(); afficherVue(); chargerBoutique(); chargerCarte(); retourStripe();
 addEventListener("resize",()=>{ clearTimeout(window._rz); window._rz=setTimeout(rendreApercu,150); });
 </script>
 </body>
