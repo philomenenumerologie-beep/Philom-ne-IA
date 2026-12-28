@@ -556,9 +556,14 @@ function enregistrer(silencieux){
   else{editId=String(Date.now());list.unshift({id:editId,statut:"Envoyé",...d,ttc:T.ttc});const y=new Date().getFullYear(),n=parseInt(String(d.num).split("-")[1])||0;if(n>st.get("jodeco_num_"+y,0))st.set("jodeco_num_"+y,n)}
   st.set("jodeco_devis",list);st.set("jodeco_brouillon",{...lire(),editId});marquerDevis(editId);if(!silencieux)toast("Devis enregistré ✓");
 }
+/* Relances automatiques (option, 28/12/2026) : petite mention sous chaque devis « Envoyé » */
+function infoRelance(x){const R=st.get("jodeco_relances",{});if(!R.on||x.statut!=="Envoyé")return"";
+  if(!String(x["c-mail"]||"").trim())return'<span class="muted" style="display:block;color:#B3261E">⚠️ E-mail client manquant (relance)</span>';
+  const L=(R.log||{})[String(x.id)]||{};if(L.stop)return'<span class="muted" style="display:block">🔕 Relances arrêtées</span>';
+  const d=(L.dates||[]).slice(-1)[0];return'<span class="muted" style="display:block">🔔 '+(d?"Relancé le "+dateFr(d)+(L.n>=2?" (terminé)":""):"Relance auto à J+7")+'</span>'}
 function renderListe(){
   const list=st.get("jodeco_devis",[]);
-  $("liste").innerHTML=list.length?list.map(x=>`<div class="item"><div><b>${esc(x.num)} · ${esc(x["c-nom"]||"Sans nom")}</b><span class="muted">${dateFr(x.date)} · ${eur(x.ttc||0)} TVAC</span></div><div class="row"><select autocomplete="off" data-s="${x.id}">${["Envoyé","Accepté","Refusé","Brouillon"].map(s=>`<option${s===x.statut?" selected":""}>${s}</option>`).join("")}</select><button class="btn ghost" data-o="${x.id}" style="padding:6px 12px">Ouvrir</button><button class="btn ghost" data-fa="${x.id}" style="padding:6px 10px" aria-label="Facture">🧾</button></div></div>`).join(""):'<p class="muted">Aucun devis enregistré pour l\'instant.</p>';
+  $("liste").innerHTML=list.length?list.map(x=>`<div class="item"><div><b>${esc(x.num)} · ${esc(x["c-nom"]||"Sans nom")}</b><span class="muted">${dateFr(x.date)} · ${eur(x.ttc||0)} TVAC</span>${infoRelance(x)}</div><div class="row"><select autocomplete="off" data-s="${x.id}">${["Envoyé","Accepté","Refusé","Brouillon"].map(s=>`<option${s===x.statut?" selected":""}>${s}</option>`).join("")}</select><button class="btn ghost" data-o="${x.id}" style="padding:6px 12px">Ouvrir</button><button class="btn ghost" data-fa="${x.id}" style="padding:6px 10px" aria-label="Facture">🧾</button></div></div>`).join(""):'<p class="muted">Aucun devis enregistré pour l\'instant.</p>';
   $("liste").querySelectorAll("[data-s]").forEach(s=>s.onchange=()=>{const l=st.get("jodeco_devis",[]);const x=l.find(y=>y.id==s.dataset.s);if(x){x.statut=s.value;st.set("jodeco_devis",l);marquerDevis(x.id)}});
   $("liste").querySelectorAll("[data-fa]").forEach(b=>b.onclick=()=>factureDepuis(b.dataset.fa));
   $("liste").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const x=st.get("jodeco_devis",[]).find(y=>y.id==b.dataset.o);if(!x)return;CHAMPS.forEach(c=>$(c).value=x[c]||"");lignes=(x.lignes||[]).map(l=>({...l}));editId=String(x.id);numReserve=true;renderLignes();render();document.querySelector('[data-t="nouveau"]').click()});
@@ -864,6 +869,7 @@ async function synchro(){
       if(Array.isArray(s.prix)&&s.prix.length&&!$("prix").contains(document.activeElement)){PRIX=s.prix;st.set("jodeco_prix",PRIX);renderPrix()}
       render()}
     if(s.ia||s.iaPro!=null){st.set("jodeco_ia",{...(s.ia||{}),actif:!!s.iaPro});if(!$("t-ia").hidden)quotaIA()}
+    st.set("jodeco_relances",{on:!!(s.relances&&s.relances.actif),log:s.relancesLog||{}}); /* relances automatiques (28/12/2026) */
     if(Array.isArray(s.factures)){st.set("jodeco_factures",s.factures);if(!$("t-factures").hidden)renderFactures()}
     setAttente(a);
     const y=String(new Date().getFullYear()),n=+((s.compteurs||{})[y]||0);if(n>st.get("jodeco_num_"+y,0))st.set("jodeco_num_"+y,n);
