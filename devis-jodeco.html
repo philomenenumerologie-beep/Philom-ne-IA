@@ -305,6 +305,11 @@ details.card>summary{list-style:none}details.card>summary::-webkit-details-marke
     <label>Conditions de paiement par défaut<input autocomplete="off" data-i="cond" value="Acompte de 50 % à la signature, 30 % au commencement des travaux, solde à la fin des travaux"></label>
     <label>Mention sur le devis<textarea autocomplete="off" data-i="mention0" placeholder="(facultatif)">Le présent devis est établi hors taxes en raison de la constitution en cours de la société. Lors de la facture finale, la TVA réglementaire sera d'application et s'ajoutera au montant total.</textarea></label>
   </div>
+  <div class="card" id="rel-card" hidden>
+    <h2>🔔 Relances des devis</h2>
+    <p class="muted" style="margin:0">Les devis « Envoyé » avec l'e-mail du client sont relancés automatiquement, puis une dernière fois le même nombre de jours plus tard.</p>
+    <label>Relancer le client après<select autocomplete="off" id="rel-jours"><option value="3">3 jours</option><option value="5">5 jours</option><option value="7">7 jours</option><option value="10">10 jours</option><option value="14">14 jours</option></select></label>
+  </div>
   <div class="card">
     <h2>Mes prix (HTVA)</h2>
     <p class="muted">Utilisés quand vous dictez une surface sans donner de prix.</p>
@@ -560,7 +565,14 @@ function enregistrer(silencieux){
 function infoRelance(x){const R=st.get("jodeco_relances",{});if(!R.on||x.statut!=="Envoyé")return"";
   if(!String(x["c-mail"]||"").trim())return'<span class="muted" style="display:block;color:#B3261E">⚠️ E-mail client manquant (relance)</span>';
   const L=(R.log||{})[String(x.id)]||{};if(L.stop)return'<span class="muted" style="display:block">🔕 Relances arrêtées</span>';
-  const d=(L.dates||[]).slice(-1)[0];return'<span class="muted" style="display:block">🔔 '+(d?"Relancé le "+dateFr(d)+(L.n>=2?" (terminé)":""):"Relance auto à J+7")+'</span>'}
+  const d=(L.dates||[]).slice(-1)[0];return'<span class="muted" style="display:block">🔔 '+(d?"Relancé le "+dateFr(d)+(L.n>=2?" (terminé)":""):"Relance auto à J+"+(R.jours||7))+'</span>'}
+/* Réglage du nombre de jours par Jo lui-même (onglet Infos) */
+function majRelCard(){const R=st.get("jodeco_relances",{}),sel=$("rel-jours");$("rel-card").hidden=!R.on;if(!R.on||document.activeElement===sel)return;
+  const j=String(R.jours||7);if(![...sel.options].some(o=>o.value===j))sel.add(new Option(j+" jours",j));sel.value=j}
+$("rel-jours").onchange=async()=>{const s=$("rel-jours"),R=st.get("jodeco_relances",{}),avant=String(R.jours||7);
+  try{const j=await appel("/relances/reglage",{method:"POST",body:{jours:+s.value}});st.set("jodeco_relances",{...R,jours:j.relances.jours});toast("Relance après "+j.relances.jours+" jours ✓");if(!$("t-liste").hidden)renderListe()}
+  catch(e){s.value=avant;toast(e&&e.message==="code"?"Code à retaper":"Pas de réseau : réessayez.")}};
+majRelCard();
 function renderListe(){
   const list=st.get("jodeco_devis",[]);
   $("liste").innerHTML=list.length?list.map(x=>`<div class="item"><div><b>${esc(x.num)} · ${esc(x["c-nom"]||"Sans nom")}</b><span class="muted">${dateFr(x.date)} · ${eur(x.ttc||0)} TVAC</span>${infoRelance(x)}</div><div class="row"><select autocomplete="off" data-s="${x.id}">${["Envoyé","Accepté","Refusé","Brouillon"].map(s=>`<option${s===x.statut?" selected":""}>${s}</option>`).join("")}</select><button class="btn ghost" data-o="${x.id}" style="padding:6px 12px">Ouvrir</button><button class="btn ghost" data-fa="${x.id}" style="padding:6px 10px" aria-label="Facture">🧾</button></div></div>`).join(""):'<p class="muted">Aucun devis enregistré pour l\'instant.</p>';
@@ -869,7 +881,7 @@ async function synchro(){
       if(Array.isArray(s.prix)&&s.prix.length&&!$("prix").contains(document.activeElement)){PRIX=s.prix;st.set("jodeco_prix",PRIX);renderPrix()}
       render()}
     if(s.ia||s.iaPro!=null){st.set("jodeco_ia",{...(s.ia||{}),actif:!!s.iaPro});if(!$("t-ia").hidden)quotaIA()}
-    st.set("jodeco_relances",{on:!!(s.relances&&s.relances.actif),log:s.relancesLog||{}}); /* relances automatiques (28/12/2026) */
+    st.set("jodeco_relances",{on:!!(s.relances&&s.relances.actif),jours:(s.relances&&s.relances.jours)||7,log:s.relancesLog||{}});majRelCard(); /* relances automatiques (28/12/2026) */
     if(Array.isArray(s.factures)){st.set("jodeco_factures",s.factures);if(!$("t-factures").hidden)renderFactures()}
     setAttente(a);
     const y=String(new Date().getFullYear()),n=+((s.compteurs||{})[y]||0);if(n>st.get("jodeco_num_"+y,0))st.set("jodeco_num_"+y,n);
