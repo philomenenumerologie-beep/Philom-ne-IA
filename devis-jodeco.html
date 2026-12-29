@@ -556,7 +556,7 @@ $("fill").onclick=async()=>{
 let editId=null;
 function enregistrer(silencieux){
   const d=lire(),T=totaux(),list=st.get("jodeco_devis",[]);
-  if(!editId){const m=list.find(x=>x.num===d.num);if(m)editId=String(m.id)} /* même n° = même devis */
+  if(!editId){const m=list.find(x=>x.num===d.num&&!x.supprime);if(m)editId=String(m.id)} /* même n° = même devis */
   if(editId){editId=String(editId);const i=list.findIndex(x=>String(x.id)===editId);if(i>=0){list[i]={...list[i],...d,ttc:T.ttc}}}
   else{editId=String(Date.now());list.unshift({id:editId,statut:"Envoyé",...d,ttc:T.ttc});const y=new Date().getFullYear(),n=parseInt(String(d.num).split("-")[1])||0;if(n>st.get("jodeco_num_"+y,0))st.set("jodeco_num_"+y,n)}
   st.set("jodeco_devis",list);st.set("jodeco_brouillon",{...lire(),editId});marquerDevis(editId);if(!silencieux)toast("Devis enregistré ✓");
@@ -573,11 +573,21 @@ $("rel-jours").onchange=async()=>{const s=$("rel-jours"),R=st.get("jodeco_relanc
   try{const j=await appel("/relances/reglage",{method:"POST",body:{jours:+s.value}});st.set("jodeco_relances",{...R,jours:j.relances.jours});toast("Relance après "+j.relances.jours+" jours ✓");if(!$("t-liste").hidden)renderListe()}
   catch(e){s.value=avant;toast(e&&e.message==="code"?"Code à retaper":"Pas de réseau : réessayez.")}};
 majRelCard();
+/* Supprimer un devis (essais, exemples) : il est marqué « supprimé » et caché partout (téléphone + ordinateur), plus jamais relancé.
+   Un devis qui a déjà une facture ne se supprime pas. */
+function supprimerDevis(id){
+  const l=st.get("jodeco_devis",[]),x=l.find(y=>String(y.id)===String(id));if(!x)return;
+  if(st.get("jodeco_factures",[]).some(f=>String(f.devisId)===String(id))){toast("Ce devis a une facture : il ne peut pas être supprimé");return}
+  if(!confirm("Supprimer le devis "+(x.num||"")+(x["c-nom"]?" ("+x["c-nom"]+")":"")+" ?"))return;
+  x.supprime=true;x.statut="Brouillon";st.set("jodeco_devis",l);
+  if(String(editId)===String(id)){editId=null;vider()}
+  marquerDevis(x.id);renderListe();toast("Devis supprimé ✓")}
 function renderListe(){
-  const list=st.get("jodeco_devis",[]);
-  $("liste").innerHTML=list.length?list.map(x=>`<div class="item"><div><b>${esc(x.num)} · ${esc(x["c-nom"]||"Sans nom")}</b><span class="muted">${dateFr(x.date)} · ${eur(x.ttc||0)} TVAC</span>${infoRelance(x)}</div><div class="row"><select autocomplete="off" data-s="${x.id}">${["Envoyé","Accepté","Refusé","Brouillon"].map(s=>`<option${s===x.statut?" selected":""}>${s}</option>`).join("")}</select><button class="btn ghost" data-o="${x.id}" style="padding:6px 12px">Ouvrir</button><button class="btn ghost" data-fa="${x.id}" style="padding:6px 10px" aria-label="Facture">🧾</button></div></div>`).join(""):'<p class="muted">Aucun devis enregistré pour l\'instant.</p>';
+  const list=st.get("jodeco_devis",[]).filter(x=>!x.supprime); /* devis supprimés cachés (29/12/2026) */
+  $("liste").innerHTML=list.length?list.map(x=>`<div class="item"><div><b>${esc(x.num)} · ${esc(x["c-nom"]||"Sans nom")}</b><span class="muted">${dateFr(x.date)} · ${eur(x.ttc||0)} TVAC</span>${infoRelance(x)}</div><div class="row"><select autocomplete="off" data-s="${x.id}">${["Envoyé","Accepté","Refusé","Brouillon"].map(s=>`<option${s===x.statut?" selected":""}>${s}</option>`).join("")}</select><button class="btn ghost" data-o="${x.id}" style="padding:6px 12px">Ouvrir</button><button class="btn ghost" data-fa="${x.id}" style="padding:6px 10px" aria-label="Facture">🧾</button><button class="btn ghost" data-sup="${x.id}" style="padding:6px 10px;border-color:#B3261E;color:#B3261E" aria-label="Supprimer">🗑️</button></div></div>`).join(""):'<p class="muted">Aucun devis enregistré pour l\'instant.</p>';
   $("liste").querySelectorAll("[data-s]").forEach(s=>s.onchange=()=>{const l=st.get("jodeco_devis",[]);const x=l.find(y=>y.id==s.dataset.s);if(x){x.statut=s.value;st.set("jodeco_devis",l);marquerDevis(x.id)}});
   $("liste").querySelectorAll("[data-fa]").forEach(b=>b.onclick=()=>factureDepuis(b.dataset.fa));
+  $("liste").querySelectorAll("[data-sup]").forEach(b=>b.onclick=()=>supprimerDevis(b.dataset.sup));
   $("liste").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const x=st.get("jodeco_devis",[]).find(y=>y.id==b.dataset.o);if(!x)return;CHAMPS.forEach(c=>$(c).value=x[c]||"");lignes=(x.lignes||[]).map(l=>({...l}));editId=String(x.id);numReserve=true;renderLignes();render();document.querySelector('[data-t="nouveau"]').click()});
 }
 $("save").onclick=()=>enregistrer();
