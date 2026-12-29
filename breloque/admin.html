@@ -259,6 +259,14 @@ label.l{display:block;font-size:13px;color:var(--gris);margin:10px 0 4px}
         <button class="btn btn-noir" style="margin-top:10px" id="btnBanniere">Enregistrer</button>
       </div>
       <div class="carte">
+        <b>⭐ Avis de mes clientes</b>
+        <p class="sous" style="margin:4px 0 0">Affichés sur la page d'accueil. Recopiez vos plus beaux avis (Facebook, messages…).</p>
+        <div id="listeAvis"></div>
+        <input id="avPrenom" placeholder="Prénom de la cliente (ex. Camille)" maxlength="40" style="margin-top:8px">
+        <textarea id="avTexte" rows="3" maxlength="500" placeholder="Son avis"></textarea>
+        <button class="btn btn-noir" style="margin-top:8px" id="btnAvis">Ajouter l'avis</button>
+      </div>
+      <div class="carte">
         <b>🏖 Mode congés</b>
         <p class="sous" style="margin:4px 0 0">Affiche un bandeau sur tout le site. Les clientes peuvent toujours commander. L'option express est coupée pendant les congés.</p>
         <label class="coche"><input type="checkbox" id="cgActif"> Je suis en congés</label>
@@ -601,9 +609,9 @@ function infosAssistant(){
     "- Bracelets : "+(T.sans&&T.sans.bracelet?"sans breloque "+e(T.sans.bracelet)+", ":"")+grille(T.bracelet)+" (maximum "+(T.bracelet||[]).length+").",
     "- Chevillères : "+grille(T.cheville)+" (maximum "+(T.cheville||[]).length+").",
     "- Chaînes : 38 chaînes en photo sur le site, la cliente clique sur celle qu'elle veut. Les n° 1 à 17 sont dorées, 18 à 24 argentées, toutes comprises dans le prix (la n° 12 n'est pas en acier inoxydable). Suppléments : "+(T.chaines||[]).filter(c=>Number(c.prix)).map(c=>c.nom+" + "+e(c.prix)).join(", ")+". Fermoir type mousqueton : + "+e(T.mousqueton)+". Breloque XXL : + "+e(T.xxl)+" chacune.",
-    "- Boucles d'oreilles (prix de la paire, 1 seule breloque : la même sur chaque oreille, perles au choix selon les disponibilités) : "+(T.anneaux||[]).map(a=>a.nom+" "+e(a.prix)).join(", ")+". Breloque XXL : + "+e(T.bouclesXXL)+".",
+    "- Boucles d'oreilles (prix de la paire, 1 breloque par boucle : la même des deux côtés ou une différente, perles au choix selon les disponibilités) : "+(T.anneaux||[]).map(a=>a.nom+" "+e(a.prix)).join(", ")+". Breloque XXL : + "+e(T.bouclesXXL)+".",
     "- Bijoux personnalisés (colliers, bracelets, chevillères, boucles, bagues composés sur le site) : la cliente envoie une demande de personnalisation, sans payer. Je réalise le prémontage et je lui envoie une photo pour validation ou ajustements. Le paiement est demandé seulement après validation. Délai de réalisation d'environ une semaine, plus long à la Saint-Valentin, la fête des Mères et en fin d'année."+((PUB.express||{}).actif!==false&&!(PUB.conges||{}).actif?" Création express sous 24 h possible, sous réserve de disponibilité, + "+e((PUB.express||{}).prix||5)+" par bijou, hors délai de livraison.":" L'option express n'est pas proposée en ce moment."),
-    "- Bijoux disponibles (déjà faits) : ajout au panier et paiement immédiat."+((PUB.cheques||{}).actif!==false?" Chèques cadeaux aussi disponibles (page Chèques cadeaux), envoi postal ou retrait chez JO'lie Nana.":""),
+    "- La boutique – Bijoux en stock (bijoux déjà confectionnés) : ajout au panier et paiement immédiat."+((PUB.cheques||{}).actif!==false?" Chèques cadeaux aussi disponibles (page Chèques cadeaux), envoi postal ou retrait chez JO'lie Nana.":""),
     ((PUB.conges||{}).actif?"- En ce moment je suis en congés : les commandes restent possibles, je reprends la création et les envois à partir du "+((PUB.conges||{}).reprise||"")+".":""),
     "- Bagues multi-breloques : "+(Array.isArray(T.bague)?grille(T.bague):"à partir de "+e(T.bague))+".",
     "- Breloques : plus de 720 breloques en photo, rangées par planches (dorées n° 1 à 377, argentées n° 500 à 698, XXL n° 800 à 846, lettres fines dorées, lettres médaillons dorées, lettres fines argentées, signes astrologiques dorés et argentés). Celles marquées * ne sont pas en acier inoxydable.",
@@ -836,9 +844,18 @@ $("btnMail").onclick=async()=>{
 
 const LIV_DEPART={ retrait:true, retraitNom:"JO'lie Nana", retraitAdresse:"Chaussée des Ballons 440, 7712 Herseaux", mr:true, mrPrix:5, mrCode:"", iban:"", titulaire:"", bic:"",
   domicile:true, domicileTxt:"Estaimbourg (sur rendez-vous uniquement)" };
-const CONGES_TXT="Breloque & Vous s'accorde une petite pause ! 🤍\nVous pouvez continuer à passer vos commandes pendant mes congés. Je reprendrai la création de vos bijoux et l'expédition de vos commandes à compter du [date], dans l'ordre de réception de celles-ci.\nMerci pour votre patience et votre compréhension.";
+const CONGES_TXT="Breloque & Vous s'accorde une petite pause ! Vous pouvez continuer à passer vos commandes pendant mon absence. Je reprendrai la création de vos bijoux et l'expédition de vos commandes à compter du [date]. Merci pour votre patience. ♡";
 const nb=v=>{ const n=Number(String(v).replace(",",".").replace(/[^\d.]/g,"")); return isFinite(n)?Math.round(n*100)/100:0; };
+function rendreAvisAdmin(){
+  const L=PUB.avis||[];
+  $("listeAvis").innerHTML=L.map((a,i)=>`<div class="tl" style="align-items:flex-start"><span style="flex:1">★★★★★ « ${esc(a.texte)} »<br><small>${esc(a.prenom||"Une cliente")}</small></span><button class="btn btn-ligne" data-avsuppr="${i}" style="flex:0">✕</button></div>`).join("")||`<p class="sous">Aucun avis pour l'instant.</p>`;
+}
+$("btnAvis").onclick=()=>{ const t=$("avTexte").value.trim(); if(t.length<5) return toast("Écrivez l'avis",true);
+  PUB.avis=(PUB.avis||[]).concat([{prenom:$("avPrenom").value.trim().slice(0,40),texte:t.slice(0,500),etoiles:5}]).slice(0,30);
+  $("avPrenom").value=""; $("avTexte").value=""; rendreAvisAdmin(); sauver(true); };
+$("listeAvis").onclick=e=>{ const b=e.target.closest("[data-avsuppr]"); if(!b) return; if(!confirm("Supprimer cet avis ?")) return; PUB.avis.splice(+b.dataset.avsuppr,1); rendreAvisAdmin(); sauver(true); };
 function remplirOptions(){
+  rendreAvisAdmin();
   const C=PUB.conges||{}; $("cgActif").checked=!!C.actif; $("cgReprise").value=C.reprise||""; $("cgMessage").value=C.message||CONGES_TXT;
   const X=PUB.express||{}; $("exActif").checked=X.actif!==false; $("exPrix").value=String(X.prix!=null?X.prix:5).replace(".",",");
   const Q=PUB.cheques||{}; $("cqActif").checked=Q.actif!==false; $("cqMontants").value=(Array.isArray(Q.montants)?Q.montants:[20,30,50,80]).join(", ");
