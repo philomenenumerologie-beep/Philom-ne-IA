@@ -185,6 +185,8 @@ header .btn{padding:8px 15px;font-size:14px}
 .filtres-dispo .sep{flex-basis:100%;height:0}
 .montants{display:flex;flex-wrap:wrap;gap:8px}.montants .opt{flex:1 1 28%;justify-content:center;text-align:center}
 .recap .l.sous-total small{display:block;font-size:11.5px;color:var(--gris);font-weight:400}
+.note-paie{margin:4px 0 10px;font-size:13.5px;line-height:1.45;color:#eadfc8}
+.opt .prefere{display:block;color:var(--or);font-size:12px;font-weight:600;margin-top:2px}
 .mention-simu{margin-top:12px;background:#2a2418;border:1px solid var(--or);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.45;color:#eadfc8}
 .mention-simu p{margin:0 0 7px}.mention-simu p:last-child{margin:0}
 .mention-delai{margin:12px 0 4px;background:#2a2418;border-left:4px solid var(--or);border-radius:10px;padding:11px 14px;font-size:13.5px;line-height:1.45;color:#eadfc8}
@@ -196,8 +198,8 @@ header .btn{padding:8px 15px;font-size:14px}
 .chaine-choisie span{flex:1;font-size:13.5px;line-height:1.3}.chaine-choisie small{display:block;color:#6d6a66;font-size:12px}
 .onglets-ch{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
 .grille-ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tuile-ch{background:#fff;border:2px solid transparent;border-radius:10px;padding:6px;color:#111;text-align:left;font-size:12.5px;overflow:hidden}
-.tuile-ch .bande{margin-bottom:4px}
+.tuile-ch{background:#fff;border:2px solid transparent;border-radius:10px;padding:8px 6px 6px;color:#111;text-align:center;font-size:12.5px;overflow:hidden}
+.tuile-ch .bande{margin:2px 0 6px}
 .tuile-ch.on{border-color:var(--or);box-shadow:0 0 0 2px rgba(201,162,74,.35)}
 .familles{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
 .familles .onglet{font-size:13px;padding:6px 12px}
@@ -703,10 +705,10 @@ function rendreLivraison(){
   if(P.compos.length) h+=`<p class="note">✨ Création personnalisée : je vous envoie une photo du prémontage. Le paiement ne vous sera demandé qu'après votre validation.</p>`;
   if(!aPayer){ el("blocLivr").innerHTML=h; return; }
   if(CARTE){
-    if(!etat.paie) etat.paie="carte";
-    h+=`<h4 style="margin-top:14px">💳 Paiement</h4><div class="opts">
-      <button class="opt ${etat.paie==="carte"?"on":""}" data-paie="carte"><i class="rond"></i><span>Carte bancaire<small>Paiement sécurisé par Stripe, juste après la commande</small></span></button>
-      ${LIV.iban?`<button class="opt ${etat.paie==="virement"?"on":""}" data-paie="virement"><i class="rond"></i><span>Virement bancaire<small>Le numéro de compte s'affiche après la commande</small></span></button>`:""}</div>`;
+    if(!etat.paie||(etat.paie==="virement"&&!LIV.iban)) etat.paie=LIV.iban?"virement":"carte";
+    h+=`<h4 style="margin-top:14px">💳 Paiement</h4>`+(LIV.iban?`<p class="note-paie">🤍 Si vous le pouvez, privilégiez le virement bancaire pour m'éviter les frais de transaction. Merci pour votre soutien !</p>`:"")+`<div class="opts">
+      ${LIV.iban?`<button class="opt ${etat.paie==="virement"?"on":""}" data-paie="virement"><i class="rond"></i><span>Virement bancaire <b class="prefere">✨ Mode de paiement privilégié</b><small>Le numéro de compte s'affiche après la commande</small></span></button>`:""}
+      <button class="opt ${etat.paie==="carte"?"on":""}" data-paie="carte"><i class="rond"></i><span>Carte bancaire<small>Paiement sécurisé par Stripe, juste après la commande</small></span></button></div>`;
   } else h+= LIV.iban
     ? `<p class="note">💳 ${P.compos.length?"Bijoux disponibles et chèques cadeaux : ":""}paiement par virement, le numéro de compte s'affiche après l'envoi.</p>`
     : `<p class="note">💳 Je vous recontacte pour le paiement.</p>`;
@@ -762,7 +764,8 @@ const SPRITE="planches/chaines2.jpg", RANG=48, MARGE=6, BANDE_H=36, BANDE_W=480,
 function bandeChaine(c,h){
   const idx=CHAINES_DEPART.findIndex(x=>x.id===c.id);
   if(idx<0) return `<i class="bande vide" style="height:${h}px"></i>`;
-  return `<i class="bande" style="height:${h}px;background-position:0 ${(idx/(NB_CH-1)*100).toFixed(4)}%"></i>`;
+  const w=BANDE_W*h/RANG, centre=c.id==="25"?375:c.id==="26"?370:BANDE_W/2;   /* 25 et 26 : on centre sur le fermoir */
+  return `<i class="bande" style="height:${h}px;background-position:calc(50% + ${(w/2-centre*w/BANDE_W).toFixed(1)}px) ${(idx/(NB_CH-1)*100).toFixed(4)}%"></i>`;
 }
 const FAM_CH=[["or","Dorées"],["argent","Argentées"],["option","Options +4 à +6 €"]];
 function rendreOptions(){
@@ -773,7 +776,7 @@ function rendreOptions(){
     const fams=FAM_CH.filter(f=>CHAINES.some(c=>(c.famille||"option")===f[0]));
     h=`<div class="chaine-choisie">${bandeChaine(ch,30)}<span><b>${esc(ch.nom)}</b><small>${ch.prix?"+ "+euros(ch.prix):"incluse dans le prix"}${ch.pasInox?" · * pas en acier inoxydable":""}</small></span></div>
       <div class="onglets-ch">${fams.map(f=>`<button class="onglet ${etat.chFam===f[0]?"on":""}" data-chfam="${f[0]}">${f[1]}</button>`).join("")}</div>
-      <div class="grille-ch">${CHAINES.filter(c=>(c.famille||"option")===etat.chFam).map(c=>`<button class="tuile-ch ${etat.chaine===c.id?"on":""}" data-chaine="${esc(c.id)}">${bandeChaine(c,26)}<span>n° ${esc(c.id)}${c.prix?` · <b>+${euros(c.prix)}</b>`:""}</span></button>`).join("")}</div>
+      <div class="grille-ch">${CHAINES.filter(c=>(c.famille||"option")===etat.chFam).map(c=>`<button class="tuile-ch ${etat.chaine===c.id?"on":""}" data-chaine="${esc(c.id)}">${bandeChaine(c,30)}<span>n° ${esc(c.id)}${c.prix?` · <b>+${euros(c.prix)}</b>`:""}</span></button>`).join("")}</div>
       <div class="opts" style="margin-top:10px">
       ${t.sans?`<button class="opt carre ${etat.sans&&!etat.choix.length?"on":""}" data-sans="1"><i class="rond"></i><span>Chaîne seule, sans breloque</span><em>${euros(t.sans)}</em></button>`:""}</div>`;
   } else if(etat.type==="boucles"){
@@ -1172,7 +1175,7 @@ async function lienPaiement(id){
     if(j.payee) return afficherMerci(`La commande n° ${j.numero} est déjà payée. Merci beaucoup 💛`);
     if(!j.aPayer) return afficherMerci(`Le montant de la commande n° ${j.numero} n'est pas encore confirmé. Je reviens vers vous très vite.`);
     const cmd={id,numero:j.numero,total:j.total};
-    afficherMerci(`Commande n° ${j.numero} · ${euros(j.total)}`,(CARTE?`<button class="btn btn-or" style="width:100%;margin:6px 0 10px" id="btnPayerLien">💳 Payer par carte</button>`:"")+blocPaiement(j.numero,{total:j.total,aPartirDe:false}));
+    afficherMerci(`Commande n° ${j.numero} · ${euros(j.total)}`,(LIV.iban&&CARTE?`<p class="note-paie" style="color:inherit">🤍 Si vous le pouvez, privilégiez le virement bancaire pour m'éviter les frais de transaction. Merci pour votre soutien !</p>`:"")+blocPaiement(j.numero,{total:j.total,aPartirDe:false})+(CARTE?`<button class="btn btn-ligne" style="width:100%;margin:10px 0 0" id="btnPayerLien">💳 Payer par carte bancaire</button>`:""));
     const b=el("btnPayerLien"); if(b) b.onclick=()=>{ b.disabled=true; b.textContent="Ouverture du paiement…"; allerPayer(cmd).catch(e=>{ b.disabled=false; b.textContent="💳 Payer par carte"; toast(e.message); }); };
   }catch(e){ afficherMerci("Impossible d'ouvrir le paiement pour le moment. Réessayez dans un instant."); }
 }
